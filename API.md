@@ -94,15 +94,13 @@ server: {
          style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }} />
   ```
   Vyplněný honeypot server tiše zahodí (vrátí úspěch, nic neuloží).
-- **Neviditelná reCAPTCHA v3**: před odesláním web získá token
-  (`grecaptcha.execute(VITE_RECAPTCHA_SITE_KEY, { action: 'submit' })`) a pošle ho spolu s formulářem,
-  ověřuje ho backend. Název pole doplníme s endpointem.
+- **Neviditelná reCAPTCHA v3**: skript `https://www.google.com/recaptcha/api.js?render=<VITE_RECAPTCHA_SITE_KEY>`
+  a před odesláním `grecaptcha.execute(...)`, viz [`POST /api/inquiries`](#post-apiinquiries). Ověřuje ho backend.
 - Během odesílání zablokuj tlačítko, ať nevznikají dvojitá odeslání.
 
 ## Endpointy
 
-> Strukturu API (obsah webu a formulář) teprve navrhujeme podle XD. Endpointy sem doplníme,
-> až budou v adminu, živě je pak ukazuje Swagger. Zatím jde ověřit jen token a CORS.
+Aktuální popis včetně ukázek je ve Swaggeru (https://admin.comforteo.cz/api/doc).
 
 ### `GET /api/ping`
 
@@ -111,6 +109,70 @@ Ověření tokenu a CORS.
 ```json
 { "status": "ok" }
 ```
+
+### `GET /api/collections`
+
+Kolekce (stránka Kolekce) v pořadí z adminu, jen zveřejněné. `text` je HTML z editoru (odstavce, tučné nadpisy,
+odrážky). `pdf` je soubor pro tlačítko „Prohlédnout kolekci“ a `image` fotka produktu. Obojí může být `null`,
+když ho klient zatím nenahrál.
+
+```json
+[
+  {
+    "id": 1,
+    "title": "Hotelové postele, které hosté zmíní v recenzi",
+    "text": "<p>Kontinentální postele…</p><p><strong>Benefity</strong></p><ul><li>…</li></ul>",
+    "pdf": "https://admin.comforteo.cz/uploads/collection_pdfs/postele-6763a1.pdf",
+    "image": "https://admin.comforteo.cz/uploads/collection_images/postel-6763a1.jpg"
+  }
+]
+```
+
+### `GET /api/references`
+
+Reference (stránka Reference) v pořadí z adminu, jen zveřejněné. Když je `url` `null`, název reference není odkaz.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Grand Hotel Vltava Prague",
+    "url": "https://www.example.com",
+    "photo": "https://admin.comforteo.cz/uploads/reference_photos/vltava-6763a1.jpg"
+  }
+]
+```
+
+### `POST /api/inquiries`
+
+Kontaktní formulář („Začněme váš projekt“). Admin poptávku uloží, pošle ji na `info@comforteo.cz`
+a zákazníkovi potvrzení. JSON nebo form-data, odpověď `201 {"status": "ok"}`.
+
+| Pole | Povinné | Ve formuláři |
+|---|---|---|
+| `name` | ano | Jméno a příjmení |
+| `project` | ne | Název hotelu / projektu |
+| `email` | ano | E-mail |
+| `phone` | ano | Telefon (číslice, mezery, `+`, aspoň 9 znaků) |
+| `message` | ano | Popište nám svůj projekt (max. 5000 znaků) |
+| `consent` | ano, `true` | Souhlas se zpracováním osobních údajů |
+| `recaptchaToken` | ano | token z reCAPTCHA v3, viz níž |
+| `website` | prázdné | honeypot |
+
+```ts
+const recaptchaToken = await grecaptcha.execute(import.meta.env.VITE_RECAPTCHA_SITE_KEY, { action: 'inquiry' })
+await fetch(`${API_URL}/api/inquiries`, {
+  method: 'POST',
+  headers: { 'X-AUTH-TOKEN': API_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
+  body: JSON.stringify({ name, project, email, phone, message, consent, recaptchaToken, website }),
+})
+```
+
+- Akce musí být `inquiry`. **Token platí na jedno odeslání**, nový získej při každém kliknutí na Odeslat
+  (i po chybě `422`).
+- Neprošlá reCAPTCHA vrací `422` s chybou u pole `recaptchaToken`. Zobraz ji u tlačítka, pole formuláře nech vyplněná.
+- Po úspěchu přesměruj na stránku Odesláno (v XD `Desktop_odeslano`).
+- Lokálně proti adminu na `comforteo.localhost` se reCAPTCHA neověřuje.
 
 ## Statistiky (Umami)
 
