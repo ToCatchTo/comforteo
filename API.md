@@ -47,21 +47,10 @@ export async function apiGet<T>(path: string): Promise<T> {
 
 ## CORS a lokální vývoj
 
-Admin pouští jen originy z `CORS_ALLOW_ORIGIN` (`.env.prod` v repu adminu). Na produkci to bývá doména webu
-(`https://comforteo.cz`, `https://www.comforteo.cz`), náhledy (např. `https://comforteo*.vercel.app`) a pro vývoj
-`http://localhost:<port>` / `http://127.0.0.1:<port>`. Jiný origin od prohlížeče odpověď nedostane:
-v konzoli je pak chyba CORS, ne 401. Novou doménu nebo náhled přidá Matfix v adminu.
-
-Pro vývoj jde CORS obejít proxy ve Vite (pak `VITE_API_URL` v `.env.local` nech prázdné):
-
-```ts
-// vite.config.ts
-server: {
-  proxy: {
-    '/api': { target: 'https://admin.comforteo.cz', changeOrigin: true },
-  },
-},
-```
+Admin pouští originy z `CORS_ALLOW_ORIGIN` (`.env.prod` v repu adminu): `https://comforteo.cz`, `https://www.comforteo.cz`
+a pro vývoj `http://localhost:<port>` / `http://127.0.0.1:<port>` (libovolný port). Z lokálního vývoje se tak dá volat
+přímo produkční API, s `VITE_API_URL=https://admin.comforteo.cz` v `.env.local`.
+Jiný origin od prohlížeče odpověď nedostane: v konzoli je pak chyba CORS, ne 401. Náhled na jiné doméně (Vercel apod.) přidá Matfix.
 
 ## Konvence API
 
