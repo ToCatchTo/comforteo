@@ -179,10 +179,10 @@ await fetch(`${API_URL}/api/inquiries`, {
 Do `<head>` v `index.html` (stejně jako ostatní weby Matfix, `async`, aby výpadek Umami neblokoval web):
 
 ```html
-<script async src="https://analytics.matfix.cz/script.js" data-website-id="<ID webu z Umami>"></script>
+<script async src="https://analytics.matfix.cz/script.js" data-website-id="f1a5c224-cee1-48d6-a283-2933f2e36688"></script>
 ```
 
-Web v Umami založí Matfix, ID pošle spolu s tokenem. Statistiky pak klient vidí v adminu (Statistiky).
+Web `comforteo.cz` má v Umami ID výše (zakládá Matfix). Statistiky pak klient vidí v adminu (dashboard a Statistiky).
 Události (např. odeslaný formulář): `window.umami?.track('formular-odeslan')`.
 
 ## Nasazení
