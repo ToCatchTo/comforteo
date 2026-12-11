@@ -22,7 +22,7 @@ import { layout } from '@/theme/layout'
 import { desktopLineBreaks, text } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
-import { keepShortWords } from '@/utils/typography'
+import { nbsp } from '@/utils/typography'
 
 // Text kolekce z adminu (HTML z editoru: odstavce, tučné mezititulky, odrážky)
 const richText = {
@@ -64,7 +64,7 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
         id={titleId}
         sx={{ ...text.collectionTitle, ...desktopLineBreaks, gridArea: 'title', m: 0, mr: { md: `calc(-1 * ${fluid(24, 80)})` } }}
       >
-        {keepShortWords(collection.title)}
+        {nbsp(collection.title)}
       </Box>
       <Box sx={{ gridArea: 'media', alignSelf: { md: 'start' }, position: 'relative', mt: { xs: '16px', md: fluid(16, 24) }, mb: { xs: '31px', md: 0 } }}>
         <CardImage src={collection.image} alt={collection.title} mobileRatio="322 / 130" placeholder={collections.imagePlaceholder} />
