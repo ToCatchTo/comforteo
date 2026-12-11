@@ -1,6 +1,52 @@
+# Závislosti a build
 node_modules/
 dist/
+dist-ssr/
 out/
+*.tsbuildinfo
+.vite
+
+# Logy
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Prostředí: .env s veřejnými hodnotami je v gitu, token jen lokálně
 .env.local
 .env.*.local
-.DS_Store
+
+# Vercel CLI
+.vercel
+
+# Dokumentace a pracovní soubory (jen lokálně)
+docs/
+DOC.md
+superpowers/
+.superpowers/
+.claude/
+screenshots/
+.tmp/
+
+# Testy
+**/*.test.*
+**/*.spec.*
+__tests__/
+src/test/
+tests/
+coverage/

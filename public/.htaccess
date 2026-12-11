@@ -1,0 +1,6 @@
+# SPA rewrite pro Apache (Váš Hosting): neexistující cesta → index.html, aby fungovaly přímé odkazy
+# na podstránky (react-router apod.). Zkopíruj do public/.htaccess, bundler ho dá do buildu.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

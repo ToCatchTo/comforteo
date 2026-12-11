@@ -1,0 +1,3 @@
+# Konce řádků LF v repozitáři i pracovní kopii (skripty pro CI)
+* text=auto eol=lf
+*.pdf binary

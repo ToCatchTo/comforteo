@@ -1,0 +1,96 @@
+import { Box } from '@mui/material'
+import content from '@/content/content'
+import PillButton from '@/components/PillButton'
+import ResponsiveImage from '@/components/ResponsiveImage'
+import ctaPhoto from '@/assets/images/cta_photo.webp'
+import ctaPhotoMobile from '@/assets/images/cta_photo_mobile.webp'
+import { drawUnderline } from '@/theme/interactions'
+import { layout } from '@/theme/layout'
+import { desktopLineBreaks, text } from '@/theme/textStyles'
+import { colors } from '@/theme/theme'
+import { fluid } from '@/utils/fluid'
+
+// Výzva „Plánujete obnovu pokojů nebo nový hotel?“ – modrý blok s fotkou (Úvod, Kolekce, Reference)
+export default function CtaBox() {
+  const { cta } = content
+  return (
+    <Box
+      component="section"
+      aria-labelledby="cta-title"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 41.36%' },
+        mt: { xs: '80px', md: fluid(80, 163) },
+        bgcolor: { md: colors.blue },
+        color: colors.white,
+      }}
+    >
+      <Box
+        data-surface="dark"
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          bgcolor: colors.blue,
+          pl: layout.contentGutter,
+          pr: { xs: layout.contentGutter.xs, md: 0 },
+          pt: { xs: '56px', md: fluid(56, 132) },
+          pb: { xs: '40px', md: fluid(40, 68) },
+        }}
+      >
+        <Box component="h2" id="cta-title" sx={{ ...text.ctaTitle, ...desktopLineBreaks, m: 0 }}>
+          <Box component="span" sx={drawUnderline}>
+            {cta.titleHighlight}
+          </Box>
+          {cta.titleRest}
+        </Box>
+        <Box component="p" sx={{ ...text.ctaText, ...desktopLineBreaks, m: 0, mt: { xs: '24px', md: fluid(24, 32) } }}>
+          {cta.text}
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: { md: 'flex-end' },
+            gap: { xs: '24px', md: fluid(16, 31) },
+            // Na desktopu tlačítka přesahují do fotky jako v návrhu
+            mr: { md: `calc(-1 * ${fluid(0, 150)})` },
+            mt: { xs: '40px', md: fluid(40, 88) },
+          }}
+        >
+          {cta.buttons.map((button) => (
+            <PillButton key={button.to} label={button.label} to={button.to} variant="light" />
+          ))}
+        </Box>
+        <Box component="p" sx={{ ...text.note, m: 0, mt: { xs: '40px', md: fluid(40, 50) }, textAlign: { xs: 'center', md: 'left' } }}>
+          {cta.note}
+        </Box>
+      </Box>
+      {/* Fotka: na mobilu pod textem se zaoblenými horními rohy, na desktopu vpravo se zaoblením vlevo */}
+      <Box
+        sx={{
+          background: { xs: `linear-gradient(${colors.blue} 56px, transparent 56px)`, md: 'none' },
+          minHeight: { md: fluid(560, 746) },
+        }}
+      >
+        <ResponsiveImage
+          src={ctaPhoto}
+          mobileSrc={ctaPhotoMobile}
+          alt={cta.photoAlt}
+          width={967}
+          height={909}
+          sx={{
+            height: { xs: 'auto', md: '100%' },
+            aspectRatio: { xs: '393 / 502', sm: '16 / 10', md: 'auto' },
+            overflow: 'hidden',
+            borderRadius: { xs: '60px 60px 0 0', md: `${fluid(60, 174)} 0 0 ${fluid(60, 174)}` },
+            boxShadow: { xs: `0 3px 6px ${colors.shadow}`, md: 'none' },
+          }}
+        />
+      </Box>
+    </Box>
+  )
+}

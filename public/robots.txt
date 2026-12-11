@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /odeslano
+
+Sitemap: https://comforteo.cz/sitemap.xml
