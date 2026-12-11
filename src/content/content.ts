@@ -190,7 +190,6 @@ const content = {
       },
     },
     required: '*',
-    requiredHint: 'Pole označená * jsou povinná.',
     consentBefore: 'Vaše údaje použijeme jen pro přípravu nabídky.\nSouhlasím se zpracováním ',
     consentLink: 'osobních údajů',
     consentAfter: '.',

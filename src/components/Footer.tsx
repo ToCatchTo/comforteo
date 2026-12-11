@@ -24,7 +24,7 @@ export default function Footer() {
             xs: '"contacts" "links" "logo" "about"',
             md: '"logo about contacts" "logo about links"',
           },
-          gridTemplateColumns: { xs: '1fr', md: `${fluid(120, 200)} minmax(0, 536px) minmax(0, 1fr)` },
+          gridTemplateColumns: { xs: '1fr', md: `${fluid(120, 200)} minmax(0, 536px) minmax(260px, 1fr)` },
           gridTemplateRows: { md: 'auto 1fr' },
           columnGap: { md: fluid(24, 76) },
           px: layout.contentGutter,
@@ -65,7 +65,7 @@ export default function Footer() {
                     '&::before': {
                       content: index === 0 ? 'none' : '"/"',
                       display: index === 3 ? { xs: 'none', md: 'inline' } : 'inline',
-                      px: '12px',
+                      px: { xs: '12px', md: fluid(12, 8) },
                     },
                   }}
                 >

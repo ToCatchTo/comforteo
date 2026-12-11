@@ -5,7 +5,7 @@ import type { ButtonLabel } from '@/content/content'
 import { CircleArrowIcon } from '@/components/icons/Icons'
 import { hoverDarken } from '@/theme/interactions'
 import { layout } from '@/theme/layout'
-import { text } from '@/theme/textStyles'
+import { text, visuallyHidden } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
 
@@ -76,7 +76,7 @@ export default function PillButton({
         </Box>
         {label.rest}
         {srHint && (
-          <Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
+          <Box component="span" sx={visuallyHidden}>
             {` ${srHint}`}
           </Box>
         )}

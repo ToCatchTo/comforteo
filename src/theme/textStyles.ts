@@ -59,7 +59,7 @@ export const text = {
 
 // Zalomení řádků z návrhu (\n) jen na desktopu, na mobilu text plyne
 export const desktopLineBreaks = {
-  whiteSpace: { xs: 'normal', md: 'pre-line' },
+  whiteSpace: { xs: 'normal', lg: 'pre-line' },
 } satisfies SxProps<Theme>
 
 // Podtržený odkaz v barvě textu

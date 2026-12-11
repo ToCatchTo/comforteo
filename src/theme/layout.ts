@@ -14,7 +14,7 @@ export const layout = {
   // Levý okraj textů – desktop 278 px
   contentGutter: { xs: mobileGutter, md: fluid(35, 278) },
   // Horní odsazení obsahu podstránek pod hlavičkou
-  headerHeight: { xs: '190px', md: fluid(190, 235) },
+  headerHeight: { xs: '190px', md: fluid(190, 285) },
   // Mřížka karet: 4 × 398 px, mezera 16 px
   cardGap: { xs: '24px', sm: '16px' },
   cardRadius: { xs: '24px', md: fluid(24, 43) },
@@ -27,4 +27,18 @@ export const layout = {
   logoHome: { width: fluid(154, 281) },
   // Kotvy: odsazení pod horním okrajem okna
   anchorOffset: '96px',
+}
+
+// Mřížka úvodu podstránky: levý sloupec až 860 px, pravý 398 px (desktop)
+export const heroGrid = {
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 860px) minmax(0, 398px)' },
+  justifyContent: 'space-between',
+  columnGap: fluid(24, 80),
+}
+
+// Odsazení úvodu podstránky (okraje a místo pro hlavičku)
+export const heroPadding = {
+  px: layout.contentGutter,
+  pt: layout.headerHeight,
 }

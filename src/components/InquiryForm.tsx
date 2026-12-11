@@ -1,0 +1,297 @@
+import { useRef, useState, type FormEvent } from 'react'
+import { Box } from '@mui/material'
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom'
+import { ApiError } from '@/api/client'
+import { sendInquiry } from '@/api/endpoints'
+import FieldError from '@/components/FieldError'
+import FormField from '@/components/FormField'
+import PillButton from '@/components/PillButton'
+import content, { type Interest } from '@/content/content'
+import { useRecaptcha } from '@/hooks/useRecaptcha'
+import { hoverUnderline } from '@/theme/interactions'
+import { inlineLink, text } from '@/theme/textStyles'
+import { colors } from '@/theme/theme'
+import { fluid } from '@/utils/fluid'
+import {
+  MESSAGE_MAX_LENGTH,
+  validateInquiry,
+  type InquiryErrors,
+  type InquiryField,
+  type InquiryValues,
+} from '@/utils/validateInquiry'
+
+// Pořadí polí pro přesun focusu na první chybu
+const FIELD_ORDER: InquiryField[] = ['name', 'project', 'email', 'phone', 'message', 'consent']
+
+// Úvodní věta zprávy podle tlačítka, ze kterého návštěvník přišel (?zajem=…)
+function initialMessage(interest: string | null) {
+  const { interests } = content
+  return interest && interest in interests ? `${interests[interest as Interest]} ` : ''
+}
+
+// Kontaktní formulář poptávky (POST /api/inquiries, reCAPTCHA v3, honeypot)
+export default function InquiryForm() {
+  const { form, paths, contact } = content
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const getRecaptchaToken = useRecaptcha('inquiry')
+  const formRef = useRef<HTMLFormElement>(null)
+  const summaryRef = useRef<HTMLDivElement>(null)
+
+  const [values, setValues] = useState<InquiryValues>(() => ({
+    name: '',
+    project: '',
+    email: '',
+    phone: '',
+    message: initialMessage(searchParams.get('zajem')),
+    consent: false,
+  }))
+  const [website, setWebsite] = useState('')
+  const [errors, setErrors] = useState<InquiryErrors>({})
+  const [submitError, setSubmitError] = useState<'recaptcha' | 'tooManyRequests' | 'server' | null>(null)
+  const [rateLimitDetail, setRateLimitDetail] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+
+  const setField = (field: keyof InquiryValues) => (value: string | boolean) => {
+    setValues((prev) => ({ ...prev, [field]: value }))
+    // Chyba pole zmizí při opravě
+    if (errors[field as InquiryField]) setErrors((prev) => ({ ...prev, [field]: undefined }))
+  }
+
+  // Focus na první chybné pole
+  const focusFirstError = (fieldErrors: InquiryErrors) => {
+    const first = FIELD_ORDER.find((field) => fieldErrors[field])
+    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (sending) return
+    setSubmitError(null)
+
+    const fieldErrors = validateInquiry(values)
+    setErrors(fieldErrors)
+    if (Object.keys(fieldErrors).length > 0) {
+      focusFirstError(fieldErrors)
+      return
+    }
+
+    setSending(true)
+    let recaptchaToken: string
+    try {
+      recaptchaToken = await getRecaptchaToken()
+    } catch {
+      setSending(false)
+      setSubmitError('recaptcha')
+      return
+    }
+
+    try {
+      await sendInquiry({ ...values, name: values.name.trim(), email: values.email.trim(), recaptchaToken, website })
+      window.umami?.track('formular-odeslan')
+      navigate(paths.sent, { state: { sent: true } })
+    } catch (error) {
+      setSending(false)
+      if (error instanceof ApiError && error.status === 422 && error.problem?.violations) {
+        const { recaptchaToken: recaptchaErrors, ...violations } = error.problem.violations
+        const serverErrors: InquiryErrors = {}
+        for (const [field, messages] of Object.entries(violations)) {
+          if (FIELD_ORDER.includes(field as InquiryField)) serverErrors[field as InquiryField] = messages[0]
+        }
+        setErrors(serverErrors)
+        if (recaptchaErrors?.length) setSubmitError('recaptcha')
+        focusFirstError(serverErrors)
+        if (Object.keys(serverErrors).length === 0 && !recaptchaErrors?.length) setSubmitError('server')
+      } else if (error instanceof ApiError && error.status === 429) {
+        setRateLimitDetail(error.problem?.detail ?? null)
+        setSubmitError('tooManyRequests')
+      } else {
+        setSubmitError('server')
+      }
+    }
+  }
+
+  const hasFieldErrors = Object.values(errors).some(Boolean)
+  const { fields } = form
+
+  return (
+    <Box component="form" ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={sending || undefined} sx={{ color: colors.blue }}>
+      {/* Souhrn chyb pro čtečky i zrak */}
+      <Box ref={summaryRef} aria-live="assertive" sx={{ '&:empty': { display: 'none' }, mb: '20px' }}>
+        {hasFieldErrors && (
+          <Box sx={{ px: '20px', py: '12px', borderRadius: '20px', bgcolor: '#FBEAEA', color: colors.error, fontSize: '15px', lineHeight: '22px', fontWeight: 500 }}>
+            {form.errors.summary}
+          </Box>
+        )}
+      </Box>
+
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: '1fr', lg: 'repeat(2, minmax(0, 1fr))' },
+          columnGap: '22px',
+          rowGap: { xs: '17px', md: '21px' },
+        }}
+      >
+        <FormField
+          name="name"
+          label={fields.name.label}
+          value={values.name}
+          onChange={setField('name')}
+          required
+          error={errors.name}
+          autoComplete="name"
+        />
+        <FormField
+          name="project"
+          label={fields.project.label}
+          value={values.project}
+          onChange={setField('project')}
+          error={errors.project}
+          autoComplete="organization"
+        />
+        <FormField
+          name="email"
+          label={fields.email.label}
+          value={values.email}
+          onChange={setField('email')}
+          required
+          error={errors.email}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+        />
+        <FormField
+          name="phone"
+          label={fields.phone.label}
+          value={values.phone}
+          onChange={setField('phone')}
+          required
+          error={errors.phone}
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+        />
+        <FormField
+          name="message"
+          label={fields.message.label}
+          value={values.message}
+          onChange={setField('message')}
+          required
+          error={errors.message}
+          multiline
+          placeholder={fields.message.placeholder}
+          maxLength={MESSAGE_MAX_LENGTH}
+          hint={form.counter(values.message.length, MESSAGE_MAX_LENGTH)}
+          sx={{ gridColumn: '1 / -1' }}
+        />
+      </Box>
+
+      {/* Ochrana proti robotům: pole, které člověk nevidí a nevyplní */}
+      <Box
+        component="input"
+        name="website"
+        value={website}
+        onChange={(event) => setWebsite((event.target as HTMLInputElement).value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        sx={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', opacity: 0 }}
+      />
+
+      {/* Souhlas se zpracováním osobních údajů */}
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '32px', md: fluid(32, 34) } }}>
+        <Box>
+          <Box component="label" htmlFor="field-consent" sx={{ ...text.consent, display: 'flex', alignItems: 'flex-start', gap: '11px', cursor: 'pointer' }}>
+            <Box
+              component="input"
+              type="checkbox"
+              id="field-consent"
+              name="consent"
+              checked={values.consent}
+              onChange={(event) => setField('consent')((event.target as HTMLInputElement).checked)}
+              required
+              aria-invalid={errors.consent ? true : undefined}
+              aria-describedby={errors.consent ? 'field-consent-error' : undefined}
+              sx={{
+                appearance: 'none',
+                flexShrink: 0,
+                width: '26px',
+                height: '26px',
+                m: 0,
+                mt: '-3px',
+                border: `1px solid ${errors.consent ? colors.error : colors.blue}`,
+                borderRadius: '50%',
+                bgcolor: colors.grey,
+                cursor: 'pointer',
+                display: 'grid',
+                placeContent: 'center',
+                '&::before': {
+                  content: '""',
+                  width: '12px',
+                  height: '7px',
+                  border: `2px solid ${colors.white}`,
+                  borderTop: 0,
+                  borderRight: 0,
+                  transform: 'translateY(-2px) rotate(-45deg)',
+                  opacity: 0,
+                },
+                '&:checked': { bgcolor: colors.blue, borderColor: colors.blue },
+                '&:checked::before': { opacity: 1 },
+                '&:focus-visible': { outline: `3px solid ${colors.blue}`, outlineOffset: '3px' },
+              }}
+            />
+            <Box component="span" sx={{ whiteSpace: { lg: 'pre-line' } }}>
+              <span aria-hidden="true">{form.required} </span>
+              {form.consentBefore}
+              <Box component={RouterLink} to={paths.privacy} sx={inlineLink}>
+                {form.consentLink}
+              </Box>
+              {form.consentAfter}
+            </Box>
+          </Box>
+          <FieldError id="field-consent-error" message={errors.consent} />
+        </Box>
+      </Box>
+
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '32px', md: fluid(32, 33) } }}>
+        <PillButton label={{ strong: sending ? form.sending : form.submit }} type="submit" variant="dark" centered loading={sending} />
+      </Box>
+
+      {/* Chyby odeslání */}
+      <Box aria-live="assertive" sx={{ '&:empty': { display: 'none' }, mt: '20px', textAlign: 'center' }}>
+        {submitError && (
+          <Box sx={{ color: colors.error, fontSize: '15px', lineHeight: '22px', fontWeight: 500 }}>
+            {submitError === 'recaptcha' && form.errors.recaptcha}
+            {submitError === 'tooManyRequests' && (rateLimitDetail || form.errors.tooManyRequests)}
+            {submitError === 'server' && (
+              <>
+                {form.errors.server}{' '}
+                <Box component="a" href={contact.phoneHref} sx={{ ...hoverUnderline, color: 'inherit', fontWeight: 700 }}>
+                  {contact.phone}
+                </Box>
+                {', '}
+                <Box component="a" href={contact.emailHref} sx={{ ...hoverUnderline, color: 'inherit', fontWeight: 700 }}>
+                  {contact.email}
+                </Box>
+              </>
+            )}
+          </Box>
+        )}
+      </Box>
+
+      {/* Povinná informace o reCAPTCHA (odznak je skrytý) */}
+      <Box component="p" sx={{ m: 0, mt: '20px', fontSize: '12px', lineHeight: '18px', textAlign: 'center' }}>
+        {form.recaptchaBefore}
+        <Box component="a" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" sx={inlineLink}>
+          {form.recaptchaPrivacy}
+        </Box>
+        {form.recaptchaAnd}
+        <Box component="a" href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" sx={inlineLink}>
+          {form.recaptchaTerms}
+        </Box>
+        {form.recaptchaAfter}
+      </Box>
+    </Box>
+  )
+}
