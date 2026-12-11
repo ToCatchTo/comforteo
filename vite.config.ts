@@ -1,10 +1,35 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+// Statistiky Umami: ID webu od Matfixu, měří se jen na ostré doméně
+// Doména je DOČASNÁ, musí odpovídat SITE_ORIGIN v src/seo.ts
+const UMAMI_WEBSITE_ID = 'f1a5c224-cee1-48d6-a283-2933f2e36688'
+const UMAMI_DOMAINS = 'comforteo.cz'
+
+// Skript Umami jen v produkčním buildu (dev server ani testy neměří), async kvůli výpadku Umami
+function umami(): Plugin {
+  return {
+    name: 'umami',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        attrs: {
+          async: true,
+          src: 'https://analytics.matfix.cz/script.js',
+          'data-website-id': UMAMI_WEBSITE_ID,
+          'data-domains': UMAMI_DOMAINS,
+        },
+        injectTo: 'head',
+      },
+    ],
+  }
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), umami()],
   resolve: {
     // Alias @ ukazuje do src
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

@@ -4,7 +4,7 @@ import { collectionAnchor } from '@/api/types'
 import content from '@/content/content'
 
 // Kanonická adresa webu – DOČASNÁ, doména zatím není potvrzená (www vs. bez www)
-// Stejná hodnota je v index.html (og:image), public/robots.txt a scripts/generate-sitemap.mjs
+// Stejná hodnota je v index.html (og:image), public/robots.txt, scripts/generate-sitemap.mjs a vite.config.ts (UMAMI_DOMAINS)
 export const SITE_ORIGIN = 'https://comforteo.cz'
 export const BRAND = content.brand.name
 export const TITLE_SEPARATOR = ' – '
