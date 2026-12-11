@@ -25,6 +25,7 @@ Adresa API a token se do JS vkládají **při buildu** (Vite: `import.meta.env.V
 | Proměnná | Hodnota | Kam |
 |---|---|---|
 | `VITE_API_URL` | `https://admin.comforteo.cz` (bez `/api` a bez lomítka na konci) | `.env` (commitnutý, není tajná) |
+| `VITE_RECAPTCHA_SITE_KEY` | veřejný klíč reCAPTCHA v3 (pošle Matfix) | `.env` (commitnutý, není tajný) |
 | `VITE_API_TOKEN` | token z adminu | lokálně `.env.local`; pro build v GitLab CI proměnná v Settings → CI/CD → Variables (Visible, bez Protect, aby ji dostal build na `main` i `production`) |
 
 Build v CI (`.gitlab-ci.yml`, job `build`) vidí commitnutý `.env` i CI proměnné.
@@ -93,11 +94,15 @@ server: {
          style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, opacity: 0 }} />
   ```
   Vyplněný honeypot server tiše zahodí (vrátí úspěch, nic neuloží).
+- **Neviditelná reCAPTCHA v3**: před odesláním web získá token
+  (`grecaptcha.execute(VITE_RECAPTCHA_SITE_KEY, { action: 'submit' })`) a pošle ho spolu s formulářem,
+  ověřuje ho backend. Název pole doplníme s endpointem.
 - Během odesílání zablokuj tlačítko, ať nevznikají dvojitá odeslání.
 
 ## Endpointy
 
-> **Plánované, zatím neexistují.** Tvar odpovědí se doladí při implementaci adminu, platí pak Swagger.
+> Strukturu API (obsah webu a formulář) teprve navrhujeme podle XD. Endpointy sem doplníme,
+> až budou v adminu, živě je pak ukazuje Swagger. Zatím jde ověřit jen token a CORS.
 
 ### `GET /api/ping`
 
@@ -106,35 +111,6 @@ Ověření tokenu a CORS.
 ```json
 { "status": "ok" }
 ```
-
-### `GET /api/collections` (plán)
-
-Kolekce v pořadí z adminu. `text` je HTML z editoru, `pdf` absolutní URL souboru pro tlačítko „Prohlédnout kolekci“.
-
-```json
-[{ "id": 1, "title": "…", "text": "<p>…</p>", "pdf": "https://admin.comforteo.cz/uploads/collections/….pdf" }]
-```
-
-### `GET /api/references` (plán)
-
-Reference v pořadí z adminu. `url` je volitelný odkaz na názvu reference (`null`, když není).
-
-```json
-[{ "id": 1, "name": "…", "url": "https://…", "photo": "https://admin.comforteo.cz/uploads/references/….jpg" }]
-```
-
-### `POST /api/inquiries` (plán)
-
-Kontaktní formulář. Admin pošle e-mail na `info@comforteo.cz` a potvrzení zákazníkovi.
-Ochrana: **neviditelná reCAPTCHA v3** (web pošle token v poli `recaptchaToken`, ověřuje ho backend),
-honeypot `website` a limit na IP (`429`). Pole formuláře se upřesní podle XD.
-
-## SEO
-
-Web musí být čitelný pro vyhledávače bez spouštění JS: **každá stránka jako hotové HTML** při buildu
-(statický export / prerender, ne čistá SPA), data z API se načtou při buildu. Po změně obsahu v adminu
-je pak potřeba web znovu sestavit (spuštění pipeline z adminu dořešíme). Dál: vlastní `<title>`
-a `meta description` na každé stránce, Open Graph obrázek, `sitemap.xml`, `robots.txt`, kanonické URL.
 
 ## Statistiky (Umami)
 

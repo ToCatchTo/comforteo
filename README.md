@@ -5,8 +5,7 @@ Frontend webu [comforteo.cz](https://comforteo.cz). Design: [Adobe XD](https://x
 
 Odvozeno z FE skeletonu [webfix/fe-skeleton](https://gitlab.com/webfix/fe-skeleton) (`main@e520ccb`): build
 a nasazení z GitLabu na hosting a návod k API. Samotný frontend (framework, komponenty, styly) si volí FE vývojář.
-Podmínka je jediná: `npm run build` vyrobí statický web s `index.html` pro každou stránku (kvůli SEO prerender
-nebo statický export, viz [API.md](./API.md#seo)).
+Podmínka je jediná: `npm run build` vyrobí statický web s `index.html`.
 
 Backend (admin + API): `webfix/comforteo-admin`, obsah (kolekce, reference) a kontaktní formulář.
 
@@ -16,7 +15,7 @@ Backend (admin + API): `webfix/comforteo-admin`, obsah (kolekce, reference) a ko
 | [`deploy/ftp-mirror.sh`](./deploy/ftp-mirror.sh) | nasazení přes FTPS (`lftp mirror`): jen změny, HTML naposled, úklid starých souborů |
 | [`deploy/README.md`](./deploy/README.md) | nastavení GitLabu, první nasazení, rollback, cache na hostingu |
 | [`deploy/htaccess`](./deploy/htaccess) | rewrite pro Apache, patří do `public/.htaccess` |
-| [`API.md`](./API.md) | napojení na admin API: token, CORS, endpointy, formulář s reCAPTCHA, SEO, Umami |
+| [`API.md`](./API.md) | napojení na admin API: token, proměnné, CORS, konvence, formuláře s reCAPTCHA, Umami |
 
 ## Co ještě chybí
 
