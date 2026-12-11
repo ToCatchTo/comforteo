@@ -114,7 +114,7 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
           <CloseCircleIcon size="60px" />
         </Box>
 
-        <Box component="nav" aria-label={nav.label} sx={{ pt: '230px' }}>
+        <Box component="nav" aria-label={nav.label} sx={{ pt: '240px' }}>
           <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', textAlign: 'center' }}>
             {nav.items.map((item) => (
               <li key={item.to}>

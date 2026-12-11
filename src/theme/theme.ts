@@ -4,9 +4,8 @@ import { createTheme } from '@mui/material/styles'
 export const colors = {
   blue: '#183F60',
   beige: '#D0C5B7',
-  // Tmavší odstíny béžové jen pro text na bílé (kontrast WCAG)
-  beigeTextLarge: '#A28F77',
-  beigeText: '#7F6E57',
+  // Podklad navigační pilulky (béžová s krytím 0,75 podle návrhu)
+  beigePill: 'rgba(208, 197, 183, 0.75)',
   brown: '#6A5F50',
   grey: '#EAEAEA',
   white: '#FFFFFF',
@@ -15,8 +14,10 @@ export const colors = {
   error: '#B3261E',
 }
 
-// Překryv úvodní fotky zleva doprava
-export const heroGradient = 'linear-gradient(90deg, rgba(208, 197, 183, 0) 0%, rgba(106, 95, 80, 0.85) 100%)'
+// Překryv úvodní fotky podle návrhu: desktop zleva doprava do plné #6A5F50 (XD míchá bez přednásobení, proto mezistupně)
+export const heroGradient = 'linear-gradient(90deg, rgba(184, 173, 159, 0.23) 0%, rgba(145, 134, 120, 0.62) 50%, #6A5F50 100%)'
+// Mobil: plná #6A5F50 vlevo, od 80 % šířky průhledná
+export const heroGradientMobile = 'linear-gradient(270deg, rgba(208, 197, 183, 0) 19.5%, #6A5F50 100%)'
 
 export const fonts = {
   sans: '"Poppins", "Segoe UI", Arial, sans-serif',

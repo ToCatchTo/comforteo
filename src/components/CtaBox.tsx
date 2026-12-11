@@ -11,7 +11,8 @@ import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
 
 // Výzva „Plánujete obnovu pokojů nebo nový hotel?“ – modrý blok s fotkou (Úvod, Kolekce, Reference)
-export default function CtaBox() {
+// top: mezera nad výzvou [mobil, desktop] v px
+export default function CtaBox({ top = [80, 167] }: { top?: [number, number] }) {
   const { cta } = content
   return (
     <Box
@@ -20,7 +21,7 @@ export default function CtaBox() {
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) 41.36%' },
-        mt: { xs: '80px', md: fluid(80, 163) },
+        mt: { xs: `${top[0]}px`, md: fluid(top[0], top[1]) },
         bgcolor: { md: colors.blue },
         color: colors.white,
       }}
@@ -35,7 +36,7 @@ export default function CtaBox() {
           bgcolor: colors.blue,
           pl: layout.contentGutter,
           pr: { xs: layout.contentGutter.xs, md: 0 },
-          pt: { xs: '56px', md: fluid(56, 132) },
+          pt: { xs: '66px', md: fluid(66, 136) },
           pb: { xs: '40px', md: fluid(40, 68) },
         }}
       >
@@ -45,7 +46,7 @@ export default function CtaBox() {
           </Box>
           {cta.titleRest}
         </Box>
-        <Box component="p" sx={{ ...text.ctaText, ...desktopLineBreaks, m: 0, mt: { xs: '24px', md: fluid(24, 32) } }}>
+        <Box component="p" sx={{ ...text.ctaText, ...desktopLineBreaks, m: 0, mt: { xs: '33px', md: fluid(33, 32) } }}>
           {cta.text}
         </Box>
         <Box
@@ -58,7 +59,7 @@ export default function CtaBox() {
             gap: { xs: '24px', md: fluid(16, 31) },
             // Na desktopu tlačítka přesahují do fotky jako v návrhu
             mr: { md: `calc(-1 * ${fluid(0, 150)})` },
-            mt: { xs: '40px', md: fluid(40, 88) },
+            mt: { xs: '53px', md: fluid(53, 103) },
           }}
         >
           {cta.buttons.map((button) => (

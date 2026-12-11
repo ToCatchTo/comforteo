@@ -41,20 +41,24 @@ export default function PillButton({
   sx,
 }: PillButtonProps) {
   const isLight = variant === 'light'
+  // Šipka na mobilu podle návrhu: bílá tlačítka (CTA box, menu) 20 px, modrá (Kolekce, O nás, Kontakt) 50 px; desktop 25 px
+  const mobileArrow = isLight ? 20 : 50
   const style = {
     ...text.button,
     position: 'relative',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: centered ? 'center' : 'space-between',
-    gap: '12px',
+    gap: '8px',
     boxSizing: 'border-box',
     minWidth: layout.button.width,
     maxWidth: '100%',
     minHeight: layout.button.height,
-    pl: centered ? fluid(44, 56) : fluid(16, 22),
-    pr: fluid(12, 18),
-    py: '8px',
+    // Odsazení podle návrhu (text 16 → 20 px od okraje, šipka 12 px od pravého okraje)
+    pl: centered ? fluid(44, 56) : fluid(16, 20),
+    pr: '12px',
+    // Modrá tlačítka mají na mobilu šipku 50 px, tlačítko musí zůstat 63 px vysoké
+    py: isLight ? '8px' : '6px',
     border: 0,
     borderRadius: '40px',
     bgcolor: isLight ? colors.white : colors.blue,
@@ -82,9 +86,9 @@ export default function PillButton({
         )}
       </Box>
       {loading ? (
-        <CircularProgress size={22} thickness={5} sx={{ color: 'inherit', flexShrink: 0 }} aria-hidden="true" />
+        <CircularProgress size={isLight ? 20 : 30} thickness={5} sx={{ color: 'inherit', flexShrink: 0 }} aria-hidden="true" />
       ) : (
-        <CircleArrowIcon size={{ xs: '22px', md: fluid(22, 25) }} sx={centered ? { ml: fluid(20, 28) } : undefined} />
+        <CircleArrowIcon size={fluid(mobileArrow, 25)} sx={{ flexShrink: 0, ...(centered ? { ml: fluid(20, 28) } : {}) }} />
       )}
     </>
   )

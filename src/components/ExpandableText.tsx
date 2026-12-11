@@ -14,7 +14,7 @@ interface ExpandableTextProps {
 }
 
 // Text sbalený na mobilu s tlačítkem „Více“ / „Méně“, na desktopu vždy celý
-export default function ExpandableText({ children, collapsedHeight = 290, sx }: ExpandableTextProps) {
+export default function ExpandableText({ children, collapsedHeight = 272, sx }: ExpandableTextProps) {
   const [expanded, setExpanded] = useState(false)
   const [fullHeight, setFullHeight] = useState<number | null>(null)
   const innerRef = useRef<HTMLDivElement>(null)
@@ -35,7 +35,7 @@ export default function ExpandableText({ children, collapsedHeight = 290, sx }: 
           overflow: { xs: 'hidden', md: 'visible' },
           maxHeight: { xs: expanded ? (fullHeight ? `${fullHeight}px` : 'none') : `${collapsedHeight}px`, md: 'none' },
           transition: 'max-height 0.45s ease',
-          // Přechod do bílé nad tlačítkem „Více“
+          // Bílý závoj s krytím 0,72 nad tlačítkem „Více“ (podle návrhu)
           '&::after': {
             content: '""',
             position: 'absolute',
@@ -43,7 +43,7 @@ export default function ExpandableText({ children, collapsedHeight = 290, sx }: 
             right: 0,
             bottom: 0,
             height: '104px',
-            background: 'linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85))',
+            bgcolor: 'rgba(255, 255, 255, 0.72)',
             pointerEvents: 'none',
             opacity: expanded ? 0 : 1,
             transition: 'opacity 0.3s ease',
@@ -65,7 +65,7 @@ export default function ExpandableText({ children, collapsedHeight = 290, sx }: 
           alignItems: 'center',
           gap: '16px',
           minHeight: '44px',
-          mt: '8px',
+          mt: '17px',
           p: 0,
           border: 0,
           bgcolor: 'transparent',

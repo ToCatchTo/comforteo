@@ -13,7 +13,7 @@ export default function SentPage() {
   return (
     <>
       <Seo path={paths.sent} title={meta.title} description={meta.description} noindex />
-      <StatusScreen titleStrong={sent.titleStrong} titleRest={sent.titleRest} button={sent.backHome} />
+      <StatusScreen titleStrong={sent.titleStrong} titleRest={sent.titleRest} />
     </>
   )
 }

@@ -24,8 +24,9 @@ export default function Header({ variant }: HeaderProps) {
   const { nav, paths, brand } = content
   const overPhoto = variant !== 'light'
 
+  // Hlavička bez z-indexu: nesmí být samostatná vrstva, aby se pilulka mohla násobit (multiply) s fotkou pod ní
   return (
-    <Box component="header" sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+    <Box component="header" sx={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
       {variant !== 'home' && (
         <Box
           component={RouterLink}
@@ -36,6 +37,7 @@ export default function Header({ variant }: HeaderProps) {
             top: { xs: '78px', md: fluid(78, 58) },
             left: layout.contentGutter,
             width: layout.logo.width,
+            zIndex: 10,
             display: 'block',
             ...hoverDarken,
           }}
@@ -53,20 +55,25 @@ export default function Header({ variant }: HeaderProps) {
           position: 'absolute',
           top: fluid(40, 80),
           right: layout.pageGutter,
-          borderRadius: '48px',
-          // Podklad pilulky podle návrhu; text v modré kvůli kontrastu (bílá na béžové nevyhoví WCAG)
-          bgcolor: overPhoto ? 'rgba(208, 197, 183, 0.9)' : colors.beige,
         }}
       >
+        {/* Podklad pilulky podle návrhu: béžová s krytím 0,75 v režimu násobení (multiply); text je bílý nad ním (kontrast nesplňuje WCAG AA, viz DOC.md) */}
+        <Box
+          aria-hidden="true"
+          sx={{ position: 'absolute', inset: 0, zIndex: 10, borderRadius: '48px', bgcolor: colors.beigePill, mixBlendMode: 'multiply' }}
+        />
         <Box
           component="ul"
           sx={{
             display: 'flex',
             alignItems: 'center',
             gap: fluid(20, 103),
+            position: 'relative',
+            zIndex: 11,
             height: fluid(72, 96),
             m: 0,
-            px: fluid(40, 89),
+            pl: fluid(40, 89),
+            pr: fluid(40, 98),
             listStyle: 'none',
           }}
         >
@@ -80,9 +87,9 @@ export default function Header({ variant }: HeaderProps) {
                   ...text.nav,
                   display: 'inline-block',
                   py: '8px',
-                  color: colors.blue,
+                  color: colors.white,
                   textDecoration: 'none',
-                  textUnderlineOffset: '6px',
+                  textUnderlineOffset: '3px',
                   textDecorationThickness: '1px',
                   whiteSpace: 'nowrap',
                   '&[aria-current="page"]': { textDecoration: 'underline' },

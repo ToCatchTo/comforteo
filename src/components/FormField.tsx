@@ -62,7 +62,7 @@ export default function FormField({
     boxShadow: error ? `inset 0 0 0 2px ${colors.error}` : 'none',
     appearance: 'none',
     transition: 'box-shadow 0.2s ease',
-    '&::placeholder': { color: colors.blue, opacity: 0.75 },
+    '&::placeholder': { color: colors.blue, opacity: 1 },
     '@media (hover: hover)': { '&:hover': { boxShadow: error ? `inset 0 0 0 2px ${colors.error}` : `inset 0 0 0 1px ${colors.blue}` } },
     '&:focus-visible': { outline: `3px solid ${colors.blue}`, outlineOffset: '2px', boxShadow: 'none' },
   }
@@ -75,7 +75,18 @@ export default function FormField({
           <Box
             component="label"
             htmlFor={id}
-            sx={{ ...text.input, position: 'absolute', top: '18px', left: '32px', right: '32px', zIndex: 1, pointerEvents: 'none' }}
+            sx={{
+              ...text.input,
+              // Mobil: popisek 14/21 a vnitřní okraj 25 px podle návrhu
+              fontSize: { xs: '14px', md: '16px' },
+              lineHeight: { xs: '21px', md: '25px' },
+              position: 'absolute',
+              top: { xs: '22px', md: '18px' },
+              left: { xs: '25px', md: '36px' },
+              right: { xs: '25px', md: '36px' },
+              zIndex: 1,
+              pointerEvents: 'none',
+            }}
           >
             {required && <span aria-hidden="true">{content.form.required}</span>}
             {label}
@@ -92,7 +103,16 @@ export default function FormField({
             placeholder={placeholder}
             maxLength={maxLength}
             rows={6}
-            sx={{ ...fieldStyle, minHeight: '238px', resize: 'vertical', pt: '46px', px: '32px', pb: '18px', fontSize: { xs: '16px', md: '16px' } }}
+            sx={{
+              ...fieldStyle,
+              minHeight: '238px',
+              resize: 'vertical',
+              pt: { xs: '43px', md: '46px' },
+              px: { xs: '25px', md: '36px' },
+              pb: '18px',
+              fontSize: { xs: '14px', md: '16px' },
+              lineHeight: { xs: '21px', md: '25px' },
+            }}
           />
         </>
       ) : (

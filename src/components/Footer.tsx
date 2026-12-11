@@ -24,13 +24,14 @@ export default function Footer() {
             xs: '"contacts" "links" "logo" "about"',
             md: '"logo about contacts" "logo about links"',
           },
-          gridTemplateColumns: { xs: '1fr', md: `${fluid(120, 200)} minmax(0, 536px) minmax(260px, 1fr)` },
+          // Sloupec kontaktů aspoň tak široký jako telefon a odkazy, text o zastoupení se přizpůsobí
+          gridTemplateColumns: { xs: '1fr', md: `${fluid(120, 200)} minmax(0, 536px) minmax(min-content, 1fr)` },
           gridTemplateRows: { md: 'auto 1fr' },
           columnGap: { md: fluid(24, 76) },
           px: layout.contentGutter,
-          pr: { md: fluid(35, 278) },
-          pt: { xs: '62px', md: fluid(62, 95) },
-          pb: { xs: '80px', md: fluid(62, 95) },
+          pr: { md: fluid(35, 260) },
+          pt: { xs: '79px', md: fluid(79, 95) },
+          pb: { xs: '139px', md: fluid(139, 35) },
           bgcolor: colors.grey,
           color: colors.blue,
         }}
@@ -39,11 +40,11 @@ export default function Footer() {
           component={RouterLink}
           to={paths.home}
           aria-label={brand.homeLinkLabel}
-          sx={{ gridArea: 'logo', justifySelf: { xs: 'center', md: 'start' }, width: { xs: '157px', md: fluid(120, 200) }, mt: { xs: '72px', md: 0 }, ...hoverDarken }}
+          sx={{ gridArea: 'logo', justifySelf: { xs: 'center', md: 'start' }, width: { xs: '157px', md: fluid(120, 200) }, mt: { xs: '118px', md: 0 }, ...hoverDarken }}
         >
           <Logo decorative />
         </Box>
-        <Box sx={{ gridArea: 'about', mt: { xs: '38px', md: fluid(0, 13) } }}>
+        <Box sx={{ gridArea: 'about', mt: { xs: '38px', md: fluid(0, 31) } }}>
           <Box component="p" sx={{ ...text.footerHeading, m: 0 }}>
             {footer.heading}
           </Box>
@@ -51,9 +52,9 @@ export default function Footer() {
             {footer.text}
           </Box>
         </Box>
-        <ContactDetails sx={{ gridArea: 'contacts', mt: { md: fluid(0, 13) }, pl: { md: fluid(0, 78) } }} />
-        <Box component="nav" aria-label={footer.navLabel} sx={{ gridArea: 'links', mt: { xs: '40px', md: '20px' }, pl: { md: fluid(0, 78) }, alignSelf: 'end' }}>
-          <Box component="ul" sx={{ ...text.footerLinks, display: 'flex', flexWrap: 'wrap', m: 0, p: 0, listStyle: 'none' }}>
+        <ContactDetails sx={{ gridArea: 'contacts', mt: { md: fluid(0, 31) }, pl: { md: fluid(0, 78) } }} />
+        <Box component="nav" aria-label={footer.navLabel} sx={{ gridArea: 'links', mt: { xs: '40px', md: '38px' }, pl: { md: fluid(0, 78) }, alignSelf: 'end' }}>
+          <Box component="ul" sx={{ ...text.footerLinks, display: 'flex', flexWrap: { xs: 'wrap', xl: 'nowrap' }, m: 0, p: 0, listStyle: 'none' }}>
             {footer.links.map((link, index) => (
               <Fragment key={link.to}>
                 {/* Na mobilu zalomení po třetím odkazu jako v návrhu */}
@@ -65,19 +66,16 @@ export default function Footer() {
                     '&::before': {
                       content: index === 0 ? 'none' : '"/"',
                       display: index === 3 ? { xs: 'none', md: 'inline' } : 'inline',
-                      px: { xs: '12px', md: fluid(12, 8) },
+                      px: '13px',
                     },
                   }}
                 >
-                  <Box component={RouterLink} to={link.to} sx={{ ...hoverUnderline, display: 'inline-block', py: { xs: '4px', md: 0 } }}>
+                  <Box component={RouterLink} to={link.to} sx={{ ...hoverUnderline, display: 'inline-block' }}>
                     {link.label}
                   </Box>
                 </Box>
               </Fragment>
             ))}
-          </Box>
-          <Box component={RouterLink} to={footer.privacyLink.to} sx={{ ...text.footerLinks, ...hoverUnderline, display: 'inline-block', mt: { xs: '8px', md: 0 } }}>
-            {footer.privacyLink.label}
           </Box>
         </Box>
       </Box>

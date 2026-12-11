@@ -35,10 +35,11 @@ export function PageHeading({ breadcrumb, title, perex, onPhoto = false }: PageH
         component="h1"
         sx={{
           ...text.heroTitle,
-          ...desktopLineBreaks,
+          // Zalomení nadpisu z návrhu platí i na mobilu (např. „Hosté si pamatují,⏎jak se u vás cítili.“)
+          whiteSpace: 'pre-line',
           m: 0,
-          mt: { xs: '6px', md: 0 },
-          color: onPhoto ? colors.white : colors.beigeTextLarge,
+          mt: { xs: '8px', md: 0 },
+          color: onPhoto ? colors.white : colors.beige,
           ...fadeUp(0),
         }}
       >
@@ -46,7 +47,7 @@ export function PageHeading({ breadcrumb, title, perex, onPhoto = false }: PageH
       </Box>
       <Box
         component="p"
-        sx={{ ...text.heroText, ...desktopLineBreaks, m: 0, mt: { xs: '20px', md: fluid(20, 30) }, maxWidth: '920px', ...fadeUp(0.15) }}
+        sx={{ ...text.heroText, ...desktopLineBreaks, m: 0, mt: { xs: '28px', md: fluid(28, 30) }, maxWidth: '920px', ...fadeUp(0.15) }}
       >
         {perex}
       </Box>
@@ -74,7 +75,7 @@ export default function PageHero({ breadcrumb, title, perex, variant = 'light', 
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        color: onPhoto ? colors.white : colors.beigeText,
+        color: onPhoto ? colors.white : colors.beige,
         ...heroPadding,
         ...sx,
       }}

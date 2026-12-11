@@ -22,7 +22,7 @@ import { fluid } from '@/utils/fluid'
 function RepresentativeAside() {
   const { about, representative } = content
   return (
-    <Box component="aside" aria-label={representative.name} sx={{ mt: { xs: '88px', md: fluid(60, 102) }, color: colors.blue }}>
+    <Box component="aside" aria-label={representative.name} sx={{ mt: { xs: '112px', md: fluid(60, 102) }, color: colors.blue }}>
       <Box
         component="img"
         src={portrait}
@@ -41,7 +41,7 @@ function RepresentativeAside() {
           objectFit: 'cover',
         }}
       />
-      <Box component="figure" sx={{ m: 0, mt: { xs: '32px', md: fluid(32, 44) }, maxWidth: '349px' }}>
+      <Box component="figure" sx={{ m: 0, mt: { xs: '27px', md: fluid(27, 31) }, maxWidth: '349px' }}>
         <Box component="blockquote" sx={{ ...text.quote, m: 0 }}>
           {about.quote}
         </Box>
@@ -51,8 +51,14 @@ function RepresentativeAside() {
           {representative.role}
         </Box>
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: '40px', md: fluid(40, 52) } }}>
-        <PillButton label={about.meetingButton.label} to={about.meetingButton.to} variant="dark" />
+      <Box sx={{ display: 'flex', justifyContent: { xs: 'center', md: 'flex-start' }, mt: { xs: '40px', md: fluid(40, 90) } }}>
+        {/* Na mobilu tlačítko 239 px s textem na dva řádky jako v návrhu */}
+        <PillButton
+          label={about.meetingButton.label}
+          to={about.meetingButton.to}
+          variant="dark"
+          sx={{ maxWidth: { xs: '239px', md: 'none' }, lineHeight: { xs: '20px', md: '30px' }, pl: fluid(31, 25) }}
+        />
       </Box>
     </Box>
   )
@@ -66,10 +72,12 @@ interface PhotoTextSectionProps {
   photoAlt: string
   // Strana fotky na desktopu
   photoSide: 'left' | 'right'
+  // Text u horního okraje fotky s odsazením (v návrhu „Filozofie a příběh“), jinak svisle na střed
+  textTop?: boolean
 }
 
 // Sekce s fotkou přes okraj stránky a textem (na mobilu sbalitelným)
-function PhotoTextSection({ id, title, paragraphs, photo, photoAlt, photoSide }: PhotoTextSectionProps) {
+function PhotoTextSection({ id, title, paragraphs, photo, photoAlt, photoSide, textTop = false }: PhotoTextSectionProps) {
   const photoLeft = photoSide === 'left'
   const radius = fluid(60, 174)
   return (
@@ -105,10 +113,11 @@ function PhotoTextSection({ id, title, paragraphs, photo, photoAlt, photoSide }:
       <Box
         sx={{
           order: { xs: 1, md: photoLeft ? 1 : 0 },
+          alignSelf: { md: textTop ? 'start' : 'center' },
           px: { xs: layout.contentGutter.xs, md: 0 },
           pl: { md: photoLeft ? fluid(40, 154) : layout.contentGutter.md },
           pr: { md: photoLeft ? layout.contentGutter.md : fluid(40, 154) },
-          pt: { xs: '56px', md: 0 },
+          pt: { xs: '50px', md: textTop ? fluid(0, 92) : 0 },
         }}
       >
         <Box sx={{ maxWidth: '536px' }}>
@@ -136,22 +145,23 @@ export default function AboutPage() {
       <Seo path={paths.about} title={meta.title} description={meta.description} />
       <JsonLd data={breadcrumbJsonLd(about.breadcrumb, paths.about)} />
       <PageHero breadcrumb={about.breadcrumb} title={about.title} perex={about.perex} aside={<RepresentativeAside />}>
-        <Box sx={{ color: colors.blue, mt: { xs: '40px', md: fluid(40, 50) } }}>
+        <Box sx={{ color: colors.blue, mt: { xs: '28px', md: fluid(28, 50) }, maxWidth: { md: '749px' } }}>
           {about.text.map((paragraph, index) => (
-            <Box component="p" key={paragraph.slice(0, 24)} sx={{ ...text.body, m: 0, mt: index === 0 ? 0 : '25px' }}>
+            <Box component="p" key={paragraph.slice(0, 24)} sx={{ ...text.body, fontWeight: { xs: 400, md: 500 }, m: 0, mt: index === 0 ? 0 : '25px' }}>
               {paragraph}
             </Box>
           ))}
         </Box>
-        <Box component="ul" sx={{ m: 0, mt: { xs: '40px', md: fluid(40, 50) }, p: 0, listStyle: 'none', color: colors.blue }}>
+        <Box component="ul" sx={{ m: 0, mt: { xs: '40px', md: fluid(40, 87) }, p: 0, listStyle: 'none', color: colors.blue }}>
           {about.points.map((point, index) => (
             <RevealOnScroll
               key={point}
               component="li"
               delay={0.2 + index * 0.15}
-              sx={{ display: 'flex', alignItems: 'center', gap: { xs: '16px', md: fluid(16, 16) }, mt: index === 0 ? 0 : { xs: '16px', md: 0 } }}
+              sx={{ display: 'flex', alignItems: { xs: 'center', md: 'flex-start' }, gap: { xs: '16px', md: fluid(16, 16) }, mt: index === 0 ? 0 : { xs: '16px', md: 0 } }}
             >
-              <CheckCircleIcon size={{ xs: '30px', md: fluid(30, 30.6) }} />
+              {/* Desktop: ikona 6 px pod horním okrajem řádku jako v návrhu */}
+              <CheckCircleIcon size={{ xs: '30px', md: fluid(30, 30.6) }} sx={{ mt: { md: '6px' } }} />
               <Box component="span" sx={text.checkItem}>
                 {point}
               </Box>
@@ -160,7 +170,7 @@ export default function AboutPage() {
         </Box>
       </PageHero>
 
-      <Box sx={{ mt: { xs: '96px', md: fluid(96, 130) }, mb: { xs: '96px', md: fluid(96, 150) }, display: 'flex', flexDirection: 'column', gap: { xs: '96px', md: 0 } }}>
+      <Box sx={{ mt: { xs: '89px', md: fluid(89, 130) }, mb: { xs: '138px', md: fluid(138, 150) }, display: 'flex', flexDirection: 'column', gap: { xs: '64px', md: 0 } }}>
         <PhotoTextSection
           id="about-story"
           title={about.story.title}
@@ -168,6 +178,7 @@ export default function AboutPage() {
           photo={aboutStory}
           photoAlt={about.story.photoAlt}
           photoSide="right"
+          textTop
         />
         <PhotoTextSection
           id="about-production"

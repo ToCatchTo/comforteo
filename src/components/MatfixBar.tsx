@@ -3,6 +3,7 @@ import content from '@/content/content'
 import { hoverDarken } from '@/theme/interactions'
 import { layout } from '@/theme/layout'
 import { colors } from '@/theme/theme'
+import { fluid } from '@/utils/fluid'
 
 // Aktuální rok pro copyright (při načtení stránky)
 const year = new Date().getFullYear()
@@ -18,7 +19,8 @@ export default function MatfixBar() {
         justifyContent: 'space-between',
         gap: '16px',
         minHeight: '50px',
-        px: { xs: '18px', md: layout.pageGutter.md },
+        pl: { xs: '18px', md: layout.pageGutter.md },
+        pr: { xs: '22px', md: fluid(22, 151) },
         bgcolor: colors.black,
         color: colors.white,
       }}
@@ -30,7 +32,7 @@ export default function MatfixBar() {
             {matfix.madeByMobile(year)}
           </Box>
           <Box component="span" sx={{ display: { xs: 'none', md: 'inline' } }}>
-            {`© ${year} ${matfix.madeBy}`}
+            {matfix.madeBy}
           </Box>
         </Box>
       </Box>

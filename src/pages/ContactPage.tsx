@@ -29,14 +29,14 @@ export default function ContactPage() {
           // Mobil: nadpis, kontakt na zástupce, formulář; desktop: nadpis a formulář vlevo, zástupce vpravo
           gridTemplateAreas: { xs: '"heading" "aside" "form"', md: '"heading aside" "form aside"' },
           gridTemplateRows: { md: 'auto 1fr' },
-          color: colors.beigeText,
+          color: colors.beige,
         }}
       >
         <Box sx={{ gridArea: 'heading', minWidth: 0 }}>
           <PageHeading breadcrumb={contactPage.breadcrumb} title={contactPage.title} perex={contactPage.perex} />
         </Box>
 
-        <Box component="section" aria-labelledby="contact-person" sx={{ gridArea: 'aside', mt: { xs: '24px', md: fluid(24, 102) }, color: colors.blue }}>
+        <Box component="section" aria-labelledby="contact-person" sx={{ gridArea: 'aside', mt: { xs: '20px', md: fluid(20, 102) }, color: colors.blue }}>
           <Box
             component="img"
             src={portrait}
@@ -54,14 +54,14 @@ export default function ContactPage() {
             }}
           />
           <Box sx={{ pl: { md: fluid(0, 20) } }}>
-            <Box component="h2" id="contact-person" sx={{ ...text.personName, m: 0, mt: { xs: '20px', md: fluid(20, 26) }, textAlign: { xs: 'center', md: 'left' } }}>
+            <Box component="h2" id="contact-person" sx={{ ...text.personName, m: 0, mt: { xs: '15px', md: fluid(15, 35) }, textAlign: { xs: 'center', md: 'left' } }}>
               {representative.name}
             </Box>
-            <ContactDetails sx={{ mt: { xs: '20px', md: '8px' } }} />
+            <ContactDetails sx={{ mt: { xs: '27px', md: '8px' } }} />
           </Box>
         </Box>
 
-        <Box component="section" aria-labelledby="contact-form-title" sx={{ gridArea: 'form', minWidth: 0, maxWidth: { md: '674px' }, mt: { xs: '64px', md: fluid(40, 56) } }}>
+        <Box component="section" aria-labelledby="contact-form-title" sx={{ gridArea: 'form', minWidth: 0, maxWidth: { md: '674px' }, mt: { xs: '72px', md: fluid(40, 56) } }}>
           {/* Nadpis formuláře je v návrhu jen na mobilu, na desktopu ho čtou jen čtečky */}
           <Box
             component="h2"
@@ -70,7 +70,7 @@ export default function ContactPage() {
               ...text.heroTitle,
               m: 0,
               mb: '40px',
-              color: colors.beigeTextLarge,
+              color: colors.beige,
               '@media (min-width: 900px)': {
                 position: 'absolute',
                 width: '1px',

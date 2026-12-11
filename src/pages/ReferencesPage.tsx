@@ -21,8 +21,8 @@ function ReferenceCard({ reference }: { reference: Reference }) {
   const { references } = content
   const card = (
     <>
-      <CardImage src={reference.photo} alt="" mobileRatio="322 / 214" />
-      <Box component="h3" sx={{ ...text.referenceTitle, m: 0, mt: { xs: '20px', md: fluid(20, 26) }, textAlign: 'center', textWrap: 'balance' }}>
+      <CardImage src={reference.photo} alt="" mobileRatio="322 / 214" radius="43px" />
+      <Box component="h3" sx={{ ...text.referenceTitle, m: 0, mt: { xs: '27px', md: fluid(27, 30) }, mx: 'auto', maxWidth: '330px', textAlign: 'center' }}>
         {reference.name}
         {reference.url && (
           <Box component="span" sx={visuallyHidden}>
@@ -61,13 +61,13 @@ export default function ReferencesPage() {
   const { data, loading, error } = useFetch<Reference[]>(endpoints.references)
 
   return (
-    <Layout header="light" showCta>
+    <Layout header="light" showCta ctaTop={[126, 184]}>
       <Seo path={paths.references} title={meta.title} description={meta.description} />
       <JsonLd data={breadcrumbJsonLd(references.breadcrumb, paths.references)} />
       {data && data.length > 0 && <JsonLd data={referencesJsonLd(data)} />}
       <PageHero breadcrumb={references.breadcrumb} title={references.title} perex={references.perex} />
 
-      <Box component="section" aria-labelledby="references-list" sx={{ px: layout.pageGutter, mt: { xs: '72px', md: fluid(72, 105) } }}>
+      <Box component="section" aria-labelledby="references-list" sx={{ px: layout.pageGutter, mt: { xs: '81px', md: fluid(81, 101) } }}>
         <Box component="h2" id="references-list" sx={visuallyHidden}>
           {references.listHeading}
         </Box>
@@ -84,7 +84,7 @@ export default function ReferencesPage() {
               display: 'grid',
               gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
               columnGap: layout.cardGap,
-              rowGap: { xs: '40px', md: fluid(40, 48) },
+              rowGap: { xs: '39px', md: fluid(39, 35) },
               m: 0,
               p: 0,
               listStyle: 'none',

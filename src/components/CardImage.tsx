@@ -9,18 +9,20 @@ interface CardImageProps {
   // Poměr stran na mobilu (desktop 398 × 265)
   mobileRatio: string
   placeholder?: string
+  // Zaoblení rohů (výchozí karty kolekcí; reference mají v návrhu 43 px i na mobilu)
+  radius?: string | Record<string, string>
   sx?: SxProps<Theme>
 }
 
 // Obrázek karty s pevným poměrem stran (obrázky z API nemají rozměry)
-export default function CardImage({ src, alt, mobileRatio, placeholder, sx }: CardImageProps) {
+export default function CardImage({ src, alt, mobileRatio, placeholder, radius = layout.cardRadius, sx }: CardImageProps) {
   return (
     <Box
       sx={{
         position: 'relative',
         overflow: 'hidden',
         aspectRatio: { xs: mobileRatio, sm: '398 / 265' },
-        borderRadius: layout.cardRadius,
+        borderRadius: radius,
         bgcolor: colors.grey,
         boxShadow: `0 3px 6px ${colors.shadow}`,
         // Starší Safari bez aspect-ratio

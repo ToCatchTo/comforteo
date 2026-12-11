@@ -20,7 +20,7 @@ import { SEO, localBusinessJsonLd } from '@/seo'
 import { fadeIn, fadeUp, hoverDarken } from '@/theme/interactions'
 import { layout } from '@/theme/layout'
 import { desktopLineBreaks, text, visuallyHidden } from '@/theme/textStyles'
-import { colors, heroGradient } from '@/theme/theme'
+import { colors, heroGradient, heroGradientMobile } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
 
 // Úvodní fotka s logem, nadpisem a perexem
@@ -47,7 +47,7 @@ function HomeHero() {
         priority
         sx={{ position: 'absolute', inset: 0, ...fadeIn(0) }}
       />
-      <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: heroGradient }} />
+      <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: { xs: heroGradientMobile, md: heroGradient } }} />
       <Box
         sx={{
           position: 'relative',
@@ -58,7 +58,7 @@ function HomeHero() {
           px: layout.contentGutter,
           pr: { md: fluid(35, 140) },
           pt: { xs: '78px', md: fluid(160, 289) },
-          pb: { xs: '72px', md: fluid(72, 120) },
+          pb: { xs: '37px', md: fluid(72, 120) },
         }}
       >
         <Box
@@ -73,13 +73,13 @@ function HomeHero() {
           <Box
             component="h1"
             id="home-title"
-            sx={{ ...text.heroTitle, ...desktopLineBreaks, m: 0, mt: { xs: '28px', md: fluid(0, 4) }, ...fadeUp(0.1) }}
+            sx={{ ...text.heroTitle, ...desktopLineBreaks, m: 0, mt: { xs: '38px', md: fluid(0, 4) }, ...fadeUp(0.1) }}
           >
             {home.title}
           </Box>
           <Box
             component="p"
-            sx={{ ...text.heroText, ...desktopLineBreaks, m: 0, mt: { xs: '40px', md: fluid(28, 40) }, ...fadeUp(0.25) }}
+            sx={{ ...text.heroText, ...desktopLineBreaks, m: 0, mt: { xs: '27px', md: fluid(27, 24) }, ...fadeUp(0.25) }}
           >
             {home.perex}
           </Box>
@@ -111,7 +111,7 @@ function CollectionCards() {
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
             gap: layout.cardGap,
-            rowGap: { xs: '24px', sm: '40px' },
+            rowGap: { xs: '34px', sm: '40px' },
             m: 0,
             p: 0,
             listStyle: 'none',
@@ -139,7 +139,7 @@ function Benefits() {
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', md: '50% minmax(0, 1fr)' },
         alignItems: 'center',
-        mt: { xs: '88px', md: fluid(88, 206) },
+        mt: { xs: '169px', md: fluid(88, 206) },
         mb: { xs: '148px', md: fluid(100, 215) },
       }}
     >
@@ -163,7 +163,7 @@ function Benefits() {
             position: 'absolute',
             left: 0,
             top: '-82px',
-            bottom: '-20px',
+            bottom: '-82px',
             width: '11px',
             borderRadius: '0 60px 60px 0',
             bgcolor: colors.blue,
@@ -175,12 +175,12 @@ function Benefits() {
             key={benefit.title}
             component="li"
             delay={index * 0.08}
-            sx={{ mt: index === 0 ? 0 : { xs: '34px', md: fluid(34, 63) }, maxWidth: '536px' }}
+            sx={{ mt: index === 0 ? 0 : { xs: '45px', md: fluid(45, 54) }, maxWidth: '536px' }}
           >
             <Box component="h3" sx={{ ...text.benefitTitle, m: 0 }}>
               {benefit.title}
             </Box>
-            <Box component="p" sx={{ ...text.bodyLarge, ...desktopLineBreaks, m: 0, mt: { xs: '4px', md: fluid(4, 10) } }}>
+            <Box component="p" sx={{ ...text.bodyLarge, ...desktopLineBreaks, m: 0, mt: { xs: '4px', md: fluid(4, 10) }, minHeight: { md: '60px' } }}>
               {benefit.text}
             </Box>
           </RevealOnScroll>
@@ -194,7 +194,7 @@ function Benefits() {
         sx={{
           order: { xs: 1, md: 0 },
           ml: { xs: '36px', md: 0 },
-          mt: { xs: '120px', md: 0 },
+          mt: { xs: '99px', md: 0 },
           height: { xs: '476px', md: 'auto' },
           aspectRatio: { md: '960 / 1096' },
           overflow: 'hidden',

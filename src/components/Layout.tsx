@@ -11,19 +11,21 @@ interface LayoutProps {
   children: ReactNode
   // Výzva „Plánujete obnovu pokojů…“ nad patičkou
   showCta?: boolean
+  // Mezera nad výzvou [mobil, desktop] v px (v návrhu se liší podle stránky)
+  ctaTop?: [number, number]
   // Vlastní konec stránky místo běžné patičky (Kontakt)
   footer?: ReactNode
 }
 
 // Kostra stránky: přeskočení na obsah, hlavička, obsah, výzva a patička
-export default function Layout({ header, children, showCta = false, footer }: LayoutProps) {
+export default function Layout({ header, children, showCta = false, ctaTop, footer }: LayoutProps) {
   return (
     <Box sx={{ position: 'relative', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <SkipLink />
       <Header variant={header} />
       <Box component="main" id="main" tabIndex={-1} sx={{ ...layout.main, '&:focus': { outline: 'none' } }}>
         {children}
-        {showCta && <CtaBox />}
+        {showCta && <CtaBox top={ctaTop} />}
       </Box>
       {footer ?? <Footer />}
     </Box>

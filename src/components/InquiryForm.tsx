@@ -200,7 +200,7 @@ export default function InquiryForm() {
       />
 
       {/* Souhlas se zpracováním osobních údajů */}
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '32px', md: fluid(32, 34) } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '10px', md: '20px' } }}>
         <Box>
           <Box component="label" htmlFor="field-consent" sx={{ ...text.consent, display: 'flex', alignItems: 'flex-start', gap: '11px', cursor: 'pointer' }}>
             <Box
@@ -219,7 +219,7 @@ export default function InquiryForm() {
                 width: '26px',
                 height: '26px',
                 m: 0,
-                mt: '-3px',
+                mt: { xs: '4px', md: '-3px' },
                 border: `1px solid ${errors.consent ? colors.error : colors.blue}`,
                 borderRadius: '50%',
                 bgcolor: colors.grey,
@@ -241,7 +241,8 @@ export default function InquiryForm() {
                 '&:focus-visible': { outline: `3px solid ${colors.blue}`, outlineOffset: '3px' },
               }}
             />
-            <Box component="span" sx={{ whiteSpace: { lg: 'pre-line' } }}>
+            {/* Druhý řádek souhlasu odsazený pod „Vaše“ jako v návrhu */}
+            <Box component="span" sx={{ maxWidth: { xs: '274px', md: 'none' }, whiteSpace: { lg: 'pre-line' }, pl: { lg: '10px' }, textIndent: { lg: '-10px' } }}>
               <span aria-hidden="true">{form.required} </span>
               {form.consentBefore}
               <Box component={RouterLink} to={paths.privacy} sx={inlineLink}>
@@ -254,8 +255,15 @@ export default function InquiryForm() {
         </Box>
       </Box>
 
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '32px', md: fluid(32, 33) } }}>
-        <PillButton label={{ strong: sending ? form.sending : form.submit }} type="submit" variant="dark" centered loading={sending} />
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '81px', md: fluid(81, 64) } }}>
+        {/* Odeslat: text 90 → 110 px od levého okraje, šipka u pravého okraje (podle návrhu) */}
+        <PillButton
+          label={{ strong: sending ? form.sending : form.submit }}
+          type="submit"
+          variant="dark"
+          loading={sending}
+          sx={{ pl: fluid(90, 110), pr: fluid(8, 28) }}
+        />
       </Box>
 
       {/* Chyby odeslání */}

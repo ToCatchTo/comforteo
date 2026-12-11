@@ -51,8 +51,7 @@ export default function StatusScreen({ titleStrong, titleRest, button }: StatusS
           <Logo decorative />
         </Box>
         <Box>
-          {/* Text je v návrhu bílý, kvůli kontrastu na béžové je modrý */}
-          <Box component="h1" sx={{ ...text.thanks, ...desktopLineBreaks, m: 0, color: colors.blue, ...fadeUp(0.15) }}>
+          <Box component="h1" sx={{ ...text.thanks, ...desktopLineBreaks, m: 0, color: colors.white, ...fadeUp(0.15) }}>
             <Box component="strong" sx={{ fontWeight: 700 }}>
               {titleStrong}
             </Box>

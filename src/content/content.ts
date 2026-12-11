@@ -180,13 +180,14 @@ const content = {
 
   form: {
     fields: {
-      name: { label: 'Jméno a příjmení', placeholder: 'Jméno příjmení' },
+      name: { label: 'Jméno příjmení', placeholder: 'Jméno příjmení' },
       project: { label: 'Název hotelu / projektu', placeholder: 'Název hotelu / projektu' },
       email: { label: 'E-mail', placeholder: 'E-mail' },
       phone: { label: 'Telefon', placeholder: 'Telefon' },
       message: {
         label: 'Popište nám svůj projekt',
-        placeholder: 'Např. „5 pokojů, postele a matrace, otevíráme v květnu.“',
+        // Odsazení dvěma mezerami jako v návrhu
+        placeholder: '\u00A0\u00A0Např. „5 pokojů, postele a matrace,\n\u00A0\u00A0otevíráme v květnu.“',
       },
     },
     required: '*',
@@ -221,7 +222,6 @@ const content = {
   sent: {
     titleStrong: 'Děkujeme, vaše zadání\nje u nás.',
     titleRest: ' Brzy se vám\nozveme.',
-    backHome: { strong: 'Zpět', rest: ' na úvod' },
   },
 
   notFound: {
@@ -278,7 +278,6 @@ const content = {
       { label: 'Reference', to: paths.references },
       { label: 'Kontakt', to: paths.contact },
     ],
-    privacyLink: { label: 'Zásady ochrany osobních údajů', to: paths.privacy },
   },
 
   matfix: {

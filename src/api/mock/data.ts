@@ -17,7 +17,7 @@ const TEST_PDF = '/files/collection_test.pdf'
 export const mockCollections: Collection[] = [
   {
     id: 1,
-    title: 'Hotelové postele, které hosté zmíní v recenzi',
+    title: 'Hotelové postele, které\nhosté zmíní v recenzi',
     shortTitle: 'Hotelové postele',
     slug: 'postele',
     text:
@@ -32,7 +32,7 @@ export const mockCollections: Collection[] = [
   },
   {
     id: 2,
-    title: 'Hotelové matrace pro každý standard ubytování',
+    title: 'Hotelové matrace pro\nkaždý standard ubytování',
     shortTitle: 'Hotelové matrace',
     slug: 'matrace',
     text:
@@ -50,7 +50,7 @@ export const mockCollections: Collection[] = [
   },
   {
     id: 3,
-    title: 'Čalouněná postelová čela pro hotely',
+    title: 'Čalouněná postelová\nčela pro hotely',
     shortTitle: 'Hotelová čela postelí',
     slug: 'cela-posteli',
     text:
@@ -64,7 +64,7 @@ export const mockCollections: Collection[] = [
   },
   {
     id: 4,
-    title: 'Hotelové sedačky a čalouněný nábytek',
+    title: 'Hotelové sedačky\na čalouněný nábytek',
     shortTitle: 'Čalouněný nábytek',
     slug: 'calouneny-nabytek',
     text:

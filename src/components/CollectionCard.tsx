@@ -30,7 +30,7 @@ export default function CollectionCard({ collection }: { collection: Collection 
           sx={{ position: 'absolute', right: { xs: '23px', md: fluid(20, 28) }, bottom: { xs: '28px', sm: fluid(20, 27) }, color: colors.white }}
         />
       </Box>
-      <Box component="h3" sx={{ ...text.cardTitle, m: 0, mt: { xs: '22px', md: fluid(22, 26) }, textAlign: 'center' }}>
+      <Box component="h3" sx={{ ...text.cardTitle, m: 0, mt: { xs: '22px', md: fluid(22, 29) }, textAlign: 'center' }}>
         {collectionShortTitle(collection)}
       </Box>
     </Box>

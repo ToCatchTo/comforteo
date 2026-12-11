@@ -14,7 +14,7 @@ import { fluid } from '@/utils/fluid'
 export default function ContactFooter() {
   const { contactPage } = content
   return (
-    <Box component="footer" sx={{ mt: { xs: '80px', md: fluid(80, 117) } }}>
+    <Box component="footer" sx={{ mt: { xs: '109px', md: fluid(109, 79) } }}>
       <Box
         sx={{
           position: 'relative',
@@ -37,8 +37,6 @@ export default function ContactFooter() {
           height={909}
           sx={{ position: 'absolute', inset: 0 }}
         />
-        {/* Ztmavení spodní části kvůli čitelnosti právních údajů */}
-        <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(rgba(0,0,0,0) 55%, rgba(60, 30, 10, 0.55) 100%)' }} />
         <Box sx={{ position: 'relative', width: { xs: '155px', md: fluid(155, 488) }, mt: { xs: '133px', md: fluid(133, 160) } }}>
           <Logo variant="white" />
         </Box>
@@ -48,6 +46,9 @@ export default function ContactFooter() {
             ...text.legal,
             position: 'relative',
             alignSelf: { xs: 'stretch', md: 'flex-end' },
+            // Desktop: text zarovnaný vlevo v rámečku 398 px u pravého okraje (podle návrhu)
+            width: { md: fluid(322, 398) },
+            boxSizing: 'content-box',
             m: 0,
             mt: '32px',
             px: { xs: mobileGutter, md: 0 },

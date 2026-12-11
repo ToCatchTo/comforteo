@@ -19,9 +19,10 @@ import collectionsHeroMobile from '@/assets/images/collections_hero_mobile.webp'
 import { SEO, breadcrumbJsonLd, collectionsJsonLd } from '@/seo'
 import { fadeIn, fadeUp, hoverUnderline } from '@/theme/interactions'
 import { layout } from '@/theme/layout'
-import { text } from '@/theme/textStyles'
+import { desktopLineBreaks, text } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
+import { keepShortWords } from '@/utils/typography'
 
 // Text kolekce z adminu (HTML z editoru: odstavce, tučné mezititulky, odrážky)
 const richText = {
@@ -29,9 +30,10 @@ const richText = {
   '& p': { m: 0 },
   '& p + p, & ul + p': { mt: '25px' },
   '& strong, & b': { fontWeight: 700 },
-  '& ul': { m: 0, pl: '1.1em', listStyle: 'none' },
+  // Odrážky: na mobilu bez předsazení (pokračování řádku pod odrážkou), na desktopu předsazené
+  '& ul': { m: 0, pl: { xs: 0, md: '1.1em' }, listStyle: 'none' },
   '& li': { position: 'relative' },
-  '& li::before': { content: '"•"', position: 'absolute', left: '-1.1em' },
+  '& li::before': { content: { xs: '"•\\00a0"', md: '"•"' }, position: { xs: 'static', md: 'absolute' }, left: '-1.1em' },
   '& a': { color: 'inherit', textDecoration: 'underline' },
 }
 
@@ -52,14 +54,19 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
         justifyContent: 'space-between',
         columnGap: fluid(24, 80),
         px: layout.contentGutter,
-        mt: index === 0 ? { xs: '64px', md: fluid(64, 110) } : { xs: '64px', md: fluid(64, 120) },
+        mt: index === 0 ? { xs: '64px', md: fluid(64, 114) } : { xs: '64px', md: fluid(64, 134) },
         scrollMarginTop: layout.anchorOffset,
       }}
     >
-      <Box component="h2" id={titleId} sx={{ ...text.collectionTitle, gridArea: 'title', m: 0 }}>
-        {collection.title}
+      {/* Nadpis smí zasahovat do mezery mezi sloupci (návrh: „každý standard ubytování“ na jeden řádek); zalomení z adminu (\n) od lg */}
+      <Box
+        component="h2"
+        id={titleId}
+        sx={{ ...text.collectionTitle, ...desktopLineBreaks, gridArea: 'title', m: 0, mr: { md: `calc(-1 * ${fluid(24, 80)})` } }}
+      >
+        {keepShortWords(collection.title)}
       </Box>
-      <Box sx={{ gridArea: 'media', position: 'relative', mt: { xs: '16px', md: 0 }, mb: { xs: '56px', md: 0 } }}>
+      <Box sx={{ gridArea: 'media', alignSelf: { md: 'start' }, position: 'relative', mt: { xs: '16px', md: fluid(16, 24) }, mb: { xs: '31px', md: 0 } }}>
         <CardImage src={collection.image} alt={collection.title} mobileRatio="322 / 130" placeholder={collections.imagePlaceholder} />
         {collection.pdf && (
           <PillButton
@@ -76,6 +83,7 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
               bottom: { xs: '-31px', md: 'auto' },
               transform: { xs: 'translateX(-50%)', md: 'translateY(-50%)' },
               whiteSpace: 'nowrap',
+              pl: fluid(16, 40),
             }}
           />
         )}
@@ -94,7 +102,7 @@ export default function CollectionsPage() {
   const { data, loading, error } = useFetch<Collection[]>(endpoints.collections)
 
   return (
-    <Layout header="photo" showCta>
+    <Layout header="photo" showCta ctaTop={[127, 167]}>
       <Seo path={paths.collections} title={meta.title} description={meta.description} />
       <JsonLd data={breadcrumbJsonLd(collections.breadcrumb, paths.collections)} />
       {data && data.length > 0 && <JsonLd data={collectionsJsonLd(data)} />}
@@ -103,7 +111,7 @@ export default function CollectionsPage() {
         breadcrumb={collections.breadcrumb}
         title={collections.title}
         perex={collections.perex}
-        sx={{ minHeight: { xs: '550px', md: fluid(550, 717) }, pb: { xs: '48px', md: fluid(40, 44) }, bgcolor: colors.blue }}
+        sx={{ minHeight: { xs: '550px', md: fluid(550, 717) }, pb: { xs: '48px', md: fluid(40, 37) }, bgcolor: colors.blue }}
         background={
           <>
             <ResponsiveImage
@@ -115,8 +123,6 @@ export default function CollectionsPage() {
               priority
               sx={{ position: 'absolute', inset: 0, ...fadeIn(0) }}
             />
-            {/* Ztmavení pro čitelnost bílého textu */}
-            <Box aria-hidden="true" sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(24, 33, 72, 0.55), rgba(24, 33, 72, 0.1))' }} />
           </>
         }
       >
@@ -126,7 +132,7 @@ export default function CollectionsPage() {
             aria-label={collections.anchorsLabel}
             sx={{ display: { xs: 'none', md: 'block' }, mt: fluid(48, 98), ...fadeUp(0.3) }}
           >
-            <Box component="ul" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: fluid(32, 88), rowGap: '12px', m: 0, p: 0, listStyle: 'none' }}>
+            <Box component="ul" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: fluid(32, 73), rowGap: '12px', m: 0, p: 0, listStyle: 'none' }}>
               {data.map((collection) => (
                 <li key={collection.id}>
                   <Box
