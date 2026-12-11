@@ -1,0 +1,63 @@
+# Build a nasazení statického frontendu Matfix na Váš Hosting (FTP bez SSH).
+#
+#   merge request → build (kontrola, že web jde sestavit)
+#   main          → build
+#   production    → build + nasazení do FTP_REMOTE_DIR přes FTPS (lftp mirror)
+#
+# Nasadit = dostat commit z main do větve production:  git push origin origin/main:production
+# (úplně první push, kdy větev production ještě neexistuje: origin/main:refs/heads/production)
+# Nastavení GitLabu, první nasazení a rollback: deploy/README.md
+#
+# V novém projektu uprav jen blok variables níže (a případně příkazy buildu).
+
+variables:
+  BUILD_DIR: dist                          # výstup buildu (Vite: dist, Next static export: out)
+  SITE_URL: https://comforteo.cz           # adresa webu, zobrazí se v Operate → Environments (TODO: s www, nebo bez?)
+  FTP_HOST: vhs09.vas-hosting.cz           # TODO: FTP server z portálu Vašeho Hostingu (ověřit u comforteo.cz)
+  FTP_REMOTE_DIR: /www                     # TODO: webroot z pohledu FTP účtu, ověřit po založení hostingu (deploy/README.md, krok 2)
+  FTP_KEEP: .htaccess .user.ini .well-known # jen na serveru: nemazat ani nepřepisovat (kořen FTP_REMOTE_DIR)
+
+# Pipeline jen když je v repu frontend (samotný skeleton package.json nemá, build by tam padal).
+workflow:
+  rules:
+    - exists:
+        - package.json
+
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  image: node:22
+  script:
+    - npm ci --no-audit --no-fund
+    - npm run build
+    - test -f "$BUILD_DIR/index.html" || { echo "Build nevytvořil $BUILD_DIR/index.html"; exit 1; }
+  artifacts:
+    paths:
+      - $BUILD_DIR/
+    expire_in: 90 days # rollback přes Operate → Environments znovu nahraje build starší pipeline
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "production"
+
+deploy_production:
+  stage: deploy
+  image: alpine:3.20
+  needs: [build]
+  resource_group: production # dvě nasazení nikdy neběží současně
+  environment:
+    name: production
+    url: $SITE_URL
+  variables:
+    LOCAL_DIR: $BUILD_DIR
+    # FTP_USER a FTP_PASSWORD: protected proměnné v Settings → CI/CD → Variables (deploy/README.md).
+    # DRY_RUN=1 tamtéž: jen vypíše, co by se nahrálo a smazalo.
+  before_script:
+    - apk add --no-cache lftp ca-certificates
+  script:
+    - sh deploy/ftp-mirror.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == "production"
