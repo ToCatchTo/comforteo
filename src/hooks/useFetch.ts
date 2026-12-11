@@ -7,25 +7,35 @@ interface FetchState<T> {
   error: Error | null
 }
 
+interface FetchResult<T> {
+  // Cesta, ke které výsledek patří
+  path: string | null
+  data: T | null
+  error: Error | null
+}
+
 // Jednotný hook pro načítání dat z API
 export function useFetch<T>(path: string | null): FetchState<T> {
-  const [state, setState] = useState<FetchState<T>>({ data: null, loading: !!path, error: null })
+  const [result, setResult] = useState<FetchResult<T>>({ path: null, data: null, error: null })
 
   useEffect(() => {
     if (!path) return
     const controller = new AbortController()
-    setState((prev) => ({ ...prev, loading: true, error: null }))
-
     apiGet<T>(path, controller.signal)
-      .then((data) => setState({ data, loading: false, error: null }))
+      .then((data) => setResult({ path, data, error: null }))
       .catch((error: Error) => {
-        if (error.name !== 'AbortError') setState({ data: null, loading: false, error })
+        if (error.name !== 'AbortError') setResult({ path, data: null, error })
       })
-
     return () => controller.abort()
   }, [path])
 
-  return state
+  // Výsledek k jiné cestě znamená, že se načítá
+  const current = result.path === path
+  return {
+    data: current ? result.data : null,
+    loading: !!path && !current,
+    error: current ? result.error : null,
+  }
 }
 
 export default useFetch

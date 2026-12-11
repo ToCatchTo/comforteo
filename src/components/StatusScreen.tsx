@@ -65,7 +65,9 @@ export default function StatusScreen({ titleStrong, titleRest, button }: StatusS
           )}
         </Box>
       </Box>
-      <MatfixBar />
+      <Box component="footer">
+        <MatfixBar />
+      </Box>
     </Box>
   )
 }

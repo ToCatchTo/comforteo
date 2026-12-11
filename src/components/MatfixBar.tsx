@@ -4,10 +4,12 @@ import { hoverDarken } from '@/theme/interactions'
 import { layout } from '@/theme/layout'
 import { colors } from '@/theme/theme'
 
+// Aktuální rok pro copyright (při načtení stránky)
+const year = new Date().getFullYear()
+
 // Černá lišta Matfix pod patičkou (rok dynamicky)
 export default function MatfixBar() {
   const { matfix } = content
-  const year = new Date().getFullYear()
   return (
     <Box
       sx={{

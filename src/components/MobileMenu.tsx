@@ -57,6 +57,8 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
     <Box
       ref={panelRef}
       id={MENU_ID}
+      // Vlastní modální panel (focus, Escape, inert pozadí řeší useModalFocus)
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="dialog"
       aria-modal="true"
       aria-label={nav.mobileMenuLabel}

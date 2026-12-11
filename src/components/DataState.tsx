@@ -12,7 +12,7 @@ interface DataStateProps {
 export default function DataState({ loading, error, empty, texts }: DataStateProps) {
   if (loading) {
     return (
-      <Box role="status" sx={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '120px', ...text.body }}>
+      <Box component="output" sx={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '120px', ...text.body }}>
         <CircularProgress size={24} aria-hidden="true" />
         {texts.loading}
       </Box>
