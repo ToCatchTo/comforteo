@@ -1,4 +1,5 @@
 import { Box } from '@mui/material'
+import Footer from '@/components/Footer'
 import Layout from '@/components/Layout'
 import PageHero from '@/components/PageHero'
 import Seo from '@/components/Seo'
@@ -14,7 +15,7 @@ export default function PrivacyPage() {
   const page = content.privacy
   const meta = SEO[content.paths.privacy]
   return (
-    <Layout header="light">
+    <Layout header="light" footer={<Footer sx={{ mt: { xs: '80px', md: fluid(80, 160) } }} />}>
       <Seo path={content.paths.privacy} title={meta.title} description={meta.description} />
       <PageHero breadcrumb={page.title} title={page.title} perex={page.placeholderNote} />
       <Box sx={{ px: layout.contentGutter, maxWidth: '1000px', boxSizing: 'content-box', color: colors.blue }}>

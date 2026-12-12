@@ -9,7 +9,7 @@ import PillButton from '@/components/PillButton'
 import content, { type Interest } from '@/content/content'
 import { useRecaptcha } from '@/hooks/useRecaptcha'
 import { hoverUnderline } from '@/theme/interactions'
-import { inlineLink, text } from '@/theme/textStyles'
+import { inlineLink, text, visuallyHidden } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
 import {
@@ -116,13 +116,9 @@ export default function InquiryForm() {
 
   return (
     <Box component="form" ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={sending || undefined} sx={{ color: colors.blue }}>
-      {/* Souhrn chyb pro čtečky i zrak */}
-      <Box ref={summaryRef} aria-live="assertive" sx={{ '&:empty': { display: 'none' }, mb: '20px' }}>
-        {hasFieldErrors && (
-          <Box sx={{ px: '20px', py: '12px', borderRadius: '20px', bgcolor: '#FBEAEA', color: colors.error, fontSize: '15px', lineHeight: '22px', fontWeight: 500 }}>
-            {form.errors.summary}
-          </Box>
-        )}
+      {/* Souhrn chyb jen pro čtečky (vizuálně stačí chyby u polí) */}
+      <Box ref={summaryRef} aria-live="assertive" sx={visuallyHidden}>
+        {hasFieldErrors && form.errors.summary}
       </Box>
 
       <Box

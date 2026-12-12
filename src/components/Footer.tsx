@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { Box } from '@mui/material'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { Link as RouterLink } from 'react-router-dom'
 import content from '@/content/content'
 import ContactDetails from '@/components/ContactDetails'
@@ -12,10 +13,11 @@ import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
 
 // Šedá patička: logo, text o zastoupení, kontakty a odkazy; pod ní lišta Matfix
-export default function Footer() {
+// sx: odsazení patičky shora na stránkách, kde obsah končí textem (Zásady)
+export default function Footer({ sx }: { sx?: SxProps<Theme> } = {}) {
   const { footer, paths, brand } = content
   return (
-    <Box component="footer">
+    <Box component="footer" sx={sx}>
       <Box
         sx={{
           display: 'grid',

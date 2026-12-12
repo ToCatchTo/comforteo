@@ -37,6 +37,9 @@ const richText = {
   '& a': { color: 'inherit', textDecoration: 'underline' },
 }
 
+// Kolekce jsou ve dvou sloupcích (text | obrázek) až nad 1100 px, do té šířky pod sebou jako na mobilu
+const TWO_COLUMNS = '@media (min-width: 1101px)'
+
 // Jedna kolekce: nadpis, text a obrázek s tlačítkem na PDF
 function CollectionSection({ collection, index }: { collection: Collection; index: number }) {
   const { collections } = content
@@ -48,16 +51,20 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
       aria-labelledby={titleId}
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 749px) minmax(0, 398px)' },
-        gridTemplateAreas: { xs: '"title" "media" "text"', md: '"title media" "text media"' },
-        gridTemplateRows: { md: 'auto 1fr' },
+        gridTemplateColumns: '1fr',
+        gridTemplateAreas: '"title" "media" "text"',
         justifyContent: 'space-between',
-        // Mezera mezi sloupci aspoň o 24 px větší než přesah tlačítka „Prohlédnout kolekci“ přes levý okraj obrázku,
-        // aby tlačítko nikdy nepřekrylo text (na 1920 px zůstává rozvržení podle návrhu díky space-between)
-        columnGap: { xs: fluid(24, 80), md: `calc(${fluid(100, 138)} + 24px)` },
         px: layout.contentGutter,
         mt: index === 0 ? { xs: '64px', md: fluid(64, 114) } : { xs: '64px', md: fluid(64, 134) },
         scrollMarginTop: layout.anchorOffset,
+        [TWO_COLUMNS]: {
+          gridTemplateColumns: 'minmax(0, 749px) minmax(0, 398px)',
+          gridTemplateAreas: '"title media" "text media"',
+          gridTemplateRows: 'auto 1fr',
+          // Mezera mezi sloupci aspoň o 24 px větší než přesah tlačítka „Prohlédnout kolekci“ přes levý okraj obrázku,
+          // aby tlačítko nikdy nepřekrylo text (na 1920 px zůstává rozvržení podle návrhu díky space-between)
+          columnGap: `calc(${fluid(100, 138)} + 24px)`,
+        },
       }}
     >
       {/* Nadpis smí zasahovat do mezery mezi sloupci (návrh: „každý standard ubytování“ na jeden řádek), ale až od 1600 px (na 1920 px 80 px),
@@ -65,11 +72,19 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
       <Box
         component="h2"
         id={titleId}
-        sx={{ ...text.collectionTitle, ...desktopLineBreaks, gridArea: 'title', m: 0, mr: { md: 'calc(-1 * max(0px, (100vw - 1600px) * 80 / 320))' } }}
+        sx={{ ...text.collectionTitle, ...desktopLineBreaks, gridArea: 'title', m: 0, [TWO_COLUMNS]: { mr: 'calc(-1 * max(0px, (100vw - 1600px) * 80 / 320))' } }}
       >
         {nbsp(collection.title)}
       </Box>
-      <Box sx={{ gridArea: 'media', alignSelf: { md: 'start' }, position: 'relative', mt: { xs: '16px', md: fluid(16, 24) }, mb: { xs: '31px', md: 0 } }}>
+      <Box
+        sx={{
+          gridArea: 'media',
+          position: 'relative',
+          mt: { xs: '16px', md: fluid(16, 24) },
+          mb: '31px',
+          [TWO_COLUMNS]: { alignSelf: 'start', mb: 0 },
+        }}
+      >
         <CardImage src={collection.image} alt={collection.title} mobileRatio="322 / 130" placeholder={collections.imagePlaceholder} />
         {collection.pdf && (
           <PillButton
@@ -80,13 +95,13 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
             variant="dark"
             sx={{
               position: 'absolute',
-              // Mobil: přes spodní okraj obrázku uprostřed; desktop: přes levý okraj obrázku
-              left: { xs: '50%', md: `calc(-1 * ${fluid(100, 138)})` },
-              top: { xs: 'auto', md: '50%' },
-              bottom: { xs: '-31px', md: 'auto' },
-              transform: { xs: 'translateX(-50%)', md: 'translateY(-50%)' },
+              // Pod sebou: přes spodní okraj obrázku uprostřed; dva sloupce: přes levý okraj obrázku
+              left: '50%',
+              bottom: '-31px',
+              transform: 'translateX(-50%)',
               whiteSpace: 'nowrap',
               pl: fluid(16, 40),
+              [TWO_COLUMNS]: { left: `calc(-1 * ${fluid(100, 138)})`, top: '50%', bottom: 'auto', transform: 'translateY(-50%)' },
             }}
           />
         )}

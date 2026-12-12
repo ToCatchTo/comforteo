@@ -25,7 +25,7 @@ interface FormFieldProps {
   sx?: SxProps<Theme>
 }
 
-// Pole formuláře v šedé „pilulce“: popisek uvnitř pole, při vyplnění se zmenší nahoru
+// Pole formuláře v šedé „pilulce“: popisek uvnitř pole slouží jako nápověda, při psaní zmizí
 export default function FormField({
   name,
   label,
@@ -48,6 +48,10 @@ export default function FormField({
   const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(event.target.value)
 
+  const activeShadow = error ? `inset 0 0 0 2px ${colors.error}` : `inset 0 0 0 1px ${colors.blue}`
+  // Popisek a nápověda zmizí při psaní (focus) i u vyplněného pole; prázdné pole po opuštění je zase ukáže
+  const hideLabel = { opacity: 0 }
+
   const fieldStyle = {
     ...text.input,
     display: 'block',
@@ -63,15 +67,25 @@ export default function FormField({
     appearance: 'none',
     transition: 'box-shadow 0.2s ease',
     '&::placeholder': { color: colors.blue, opacity: 1 },
-    '@media (hover: hover)': { '&:hover': { boxShadow: error ? `inset 0 0 0 2px ${colors.error}` : `inset 0 0 0 1px ${colors.blue}` } },
-    '&:focus-visible': { outline: `3px solid ${colors.blue}`, outlineOffset: '2px', boxShadow: 'none' },
+    // Najetí myší i kliknutí do pole: stejný modrý rámeček (u chyby zůstává červený)
+    '@media (hover: hover)': { '&:hover': { boxShadow: activeShadow } },
+    '&:focus': { outline: 'none', boxShadow: activeShadow },
   }
 
   return (
-    <Box sx={{ position: 'relative', ...sx }}>
+    <Box
+      sx={{
+        position: 'relative',
+        // Víceřádkové pole: popisek je před polem, proto se skrývá přes rodiče
+        // (dva selektory zvlášť: čárka uvnitř :has() by se v Emotion rozdělila)
+        '&:has(textarea:focus) > label': hideLabel,
+        '&:has(textarea:not(:placeholder-shown)) > label': hideLabel,
+        ...sx,
+      }}
+    >
       {multiline ? (
         <>
-          {/* Víceřádkové pole: popisek nahoře, nápověda jako placeholder pod ním */}
+          {/* Víceřádkové pole: popisek nahoře, nápověda jako placeholder pod ním; při psaní zmizí obojí */}
           <Box
             component="label"
             htmlFor={id}
@@ -86,6 +100,8 @@ export default function FormField({
               right: { xs: '25px', md: '36px' },
               zIndex: 1,
               pointerEvents: 'none',
+              transition: 'opacity 0.15s ease',
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}
           >
             {required && <span aria-hidden="true">{content.form.required}</span>}
@@ -100,7 +116,7 @@ export default function FormField({
             required={required}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
-            placeholder={placeholder}
+            placeholder={placeholder || ' '}
             maxLength={maxLength}
             rows={6}
             sx={{
@@ -112,6 +128,9 @@ export default function FormField({
               pb: '18px',
               fontSize: { xs: '14px', md: '16px' },
               lineHeight: { xs: '21px', md: '25px' },
+              // Psaný text začíná nahoře místo popisku
+              '&:focus, &:not(:placeholder-shown)': { pt: { xs: '22px', md: '18px' } },
+              '&:focus::placeholder': { color: 'transparent' },
             }}
           />
         </>
@@ -134,11 +153,9 @@ export default function FormField({
             sx={{
               ...fieldStyle,
               height: '59px',
-              pt: '22px',
-              pb: '4px',
+              py: 0,
               px: fluid(30, 32),
-              // Popisek se zmenší nahoru při focusu nebo vyplnění
-              '&:focus + label, &:not(:placeholder-shown) + label': { top: '9px', fontSize: '12px', lineHeight: '16px' },
+              '&:focus + label, &:not(:placeholder-shown) + label': hideLabel,
             }}
           />
           <Box
@@ -154,7 +171,7 @@ export default function FormField({
               whiteSpace: 'nowrap',
               textOverflow: 'ellipsis',
               pointerEvents: 'none',
-              transition: 'top 0.15s ease, font-size 0.15s ease',
+              transition: 'opacity 0.15s ease',
               '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}
           >
