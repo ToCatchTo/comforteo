@@ -27,11 +27,12 @@ const pillPosition = { position: 'fixed', top: NAV_TOP, right: layout.pageGutter
 const pillList = {
   display: 'flex',
   alignItems: 'center',
-  gap: fluid(20, 103),
+  // Mezery se počítají od 900 px (od té šířky je pilulka vidět), aby se vešla vedle loga i na užším desktopu
+  gap: fluid(20, 103, 900),
   height: NAV_HEIGHT,
   m: 0,
-  pl: fluid(40, 89),
-  pr: fluid(40, 98),
+  pl: fluid(40, 89, 900),
+  pr: fluid(40, 98, 900),
   listStyle: 'none',
 } as const
 const pillItem = { ...text.nav, display: 'inline-block', py: '8px', whiteSpace: 'nowrap' } as const
@@ -65,7 +66,7 @@ export default function Header({ variant }: HeaderProps) {
       )}
 
       {/* Desktop: navigace v pilulce vpravo nahoře, při posunu stránky zůstává na místě */}
-      <Box component="nav" aria-label={nav.label} sx={{ display: { xs: 'none', lg: 'block' } }}>
+      <Box component="nav" aria-label={nav.label} sx={{ display: { xs: 'none', md: 'block' } }}>
         {/* Podklad pilulky podle návrhu: béžová s krytím 0,75 v režimu násobení (multiply); text je bílý nad ním (kontrast nesplňuje WCAG AA, viz DOC.md).
             Podklad je samostatná pevná vrstva s neviditelnou kopií položek (stejná velikost jako seznam): pevná pozice dělá vlastní vrstvu,
             takže násobení musí mít přímo ten prvek, ne jeho rodič */}
@@ -112,7 +113,7 @@ export default function Header({ variant }: HeaderProps) {
         aria-controls={MENU_ID}
         onClick={() => setMenuOpen(true)}
         sx={{
-          display: { xs: 'flex', lg: 'none' },
+          display: { xs: 'flex', md: 'none' },
           position: 'fixed',
           top: '90px',
           right: { xs: '49px', md: layout.pageGutter.md },

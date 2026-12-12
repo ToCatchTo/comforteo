@@ -52,17 +52,20 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
         gridTemplateAreas: { xs: '"title" "media" "text"', md: '"title media" "text media"' },
         gridTemplateRows: { md: 'auto 1fr' },
         justifyContent: 'space-between',
-        columnGap: fluid(24, 80),
+        // Mezera mezi sloupci aspoň o 24 px větší než přesah tlačítka „Prohlédnout kolekci“ přes levý okraj obrázku,
+        // aby tlačítko nikdy nepřekrylo text (na 1920 px zůstává rozvržení podle návrhu díky space-between)
+        columnGap: { xs: fluid(24, 80), md: `calc(${fluid(100, 138)} + 24px)` },
         px: layout.contentGutter,
         mt: index === 0 ? { xs: '64px', md: fluid(64, 114) } : { xs: '64px', md: fluid(64, 134) },
         scrollMarginTop: layout.anchorOffset,
       }}
     >
-      {/* Nadpis smí zasahovat do mezery mezi sloupci (návrh: „každý standard ubytování“ na jeden řádek); zalomení z adminu (\n) od lg */}
+      {/* Nadpis smí zasahovat do mezery mezi sloupci (návrh: „každý standard ubytování“ na jeden řádek), ale až od 1600 px (na 1920 px 80 px),
+          aby ho na užších oknech nepřekrylo tlačítko kolekce; zalomení z adminu (\n) od lg */}
       <Box
         component="h2"
         id={titleId}
-        sx={{ ...text.collectionTitle, ...desktopLineBreaks, gridArea: 'title', m: 0, mr: { md: `calc(-1 * ${fluid(24, 80)})` } }}
+        sx={{ ...text.collectionTitle, ...desktopLineBreaks, gridArea: 'title', m: 0, mr: { md: 'calc(-1 * max(0px, (100vw - 1600px) * 80 / 320))' } }}
       >
         {nbsp(collection.title)}
       </Box>

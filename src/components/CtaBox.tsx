@@ -35,7 +35,8 @@ export default function CtaBox({ top = [80, 167] }: { top?: [number, number] }) 
           flexDirection: 'column',
           bgcolor: colors.blue,
           pl: layout.contentGutter,
-          pr: { xs: layout.contentGutter.xs, md: 0 },
+          // Desktop: vždy mezera mezi textem a fotkou, aby se text při zúžení okna nenalepil na fotku
+          pr: { xs: layout.contentGutter.xs, md: fluid(24, 48) },
           pt: { xs: '66px', md: fluid(66, 136) },
           pb: { xs: '40px', md: fluid(40, 68) },
         }}
@@ -57,8 +58,9 @@ export default function CtaBox({ top = [80, 167] }: { top?: [number, number] }) 
             alignItems: 'center',
             justifyContent: { md: 'flex-end' },
             gap: { xs: '24px', md: fluid(16, 31) },
-            // Na desktopu tlačítka přesahují do fotky jako v návrhu
-            mr: { md: `calc(-1 * ${fluid(0, 150)})` },
+            // Tlačítka přesahují do fotky jako v návrhu jen na širokém desktopu: do 1500 px zůstávají v textovém sloupci
+            // (i s mezerou před fotkou), na 1920 px přesahují 150 px do fotky (198 = 150 + 48 px mezery sloupce)
+            mr: { md: 'calc(-1 * max(0px, (100vw - 1500px) * 198 / 420))' },
             mt: { xs: '53px', md: fluid(53, 103) },
           }}
         >

@@ -52,7 +52,7 @@ const theme = createTheme({
           WebkitTextSizeAdjust: '100%',
           '@media (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
           // Desktop: kotvy nezajedou pod pevnou pilulku navigace (horní odsazení + výška pilulky + 24 px)
-          '@media (min-width: 1200px)': { scrollPaddingTop: `calc(${fluid(40, 80)} + ${fluid(72, 96)} + 24px)` },
+          '@media (min-width: 900px)': { scrollPaddingTop: `calc(${fluid(40, 80)} + ${fluid(72, 96)} + 24px)` },
         },
         body: {
           color: colors.blue,
