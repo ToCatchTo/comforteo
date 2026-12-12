@@ -39,7 +39,7 @@ export const text = {
   referenceTitle: style(500, [20, 30], [30, 46]),
   button: style(400, [15, 20], [23, 30]),
   nav: style(400, [20, 25], [30, 38]),
-  mobileMenu: style(600, [20, 20], [55, 55]),
+  mobileMenu: style(500, [20, 20], [55, 55]),
   breadcrumb: style(400, [16, 16], [25, 25]),
   quote: { ...style(600, [16, 20], [25, 30]), fontStyle: 'italic' },
   personName: { ...style(600, [24, 40], [35, 60]), fontWeight: { xs: 600, md: 300 } },

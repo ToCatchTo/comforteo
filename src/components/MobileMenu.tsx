@@ -129,7 +129,6 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
                     color: colors.white,
                     textDecoration: 'none',
                     textUnderlineOffset: '6px',
-                    '&[aria-current="page"]': { textDecoration: 'underline' },
                   }}
                 >
                   {item.label}

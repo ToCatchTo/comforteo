@@ -182,7 +182,6 @@ export default function InquiryForm() {
           multiline
           placeholder={fields.message.placeholder}
           maxLength={MESSAGE_MAX_LENGTH}
-          hint={form.counter(values.message.length, MESSAGE_MAX_LENGTH)}
           sx={{ gridColumn: '1 / -1' }}
         />
       </Box>

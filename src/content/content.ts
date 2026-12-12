@@ -196,7 +196,6 @@ const content = {
     consentAfter: '.',
     submit: 'Odeslat',
     sending: 'Odesíláme…',
-    counter: (length: number, max: number) => `${length} / ${max} znaků`,
     errors: {
       summary: 'Formulář obsahuje chyby. Opravte prosím zvýrazněná pole.',
       nameRequired: 'Vyplňte jméno a příjmení.',

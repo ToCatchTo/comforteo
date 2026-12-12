@@ -46,7 +46,8 @@ export default function ExpandableText({ children, collapsedHeight = 272, sx }: 
             bgcolor: 'rgba(255, 255, 255, 0.72)',
             pointerEvents: 'none',
             opacity: expanded ? 0 : 1,
-            transition: 'opacity 0.3s ease',
+            // Rozbalení: závoj hned plynule zmizí; sbalení: objeví se až po dojetí výšky, aby nebylo vidět, jak se posouvá
+            transition: expanded ? 'opacity 0.25s ease' : 'opacity 0.35s ease 0.45s',
             display: { xs: 'block', md: 'none' },
           },
         }}

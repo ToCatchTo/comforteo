@@ -80,7 +80,7 @@ function HomeHero() {
           </Box>
           <Box
             component="p"
-            sx={{ ...text.heroText, ...desktopLineBreaks, m: 0, mt: { xs: '27px', md: fluid(27, 24) }, ...fadeUp(0.25) }}
+            sx={{ ...text.heroText, fontWeight: 300, ...desktopLineBreaks, m: 0, mt: { xs: '27px', md: fluid(27, 24) }, ...fadeUp(0.25) }}
           >
             {home.perex}
           </Box>
@@ -159,15 +159,16 @@ function Benefits() {
           pl: { md: fluid(40, 146) },
           pr: { md: fluid(35, 140) },
           listStyle: 'none',
-          // Modrý pruh u levého okraje (jen mobil)
+          // Modrý pruh u levého okraje (jen mobil). Podle návrhu je to obdélník 527 px se zaoblením 60 px,
+          // vysunutý za levý okraj, takže je vidět jen 11 px a konce jsou ploché (jen konec oblouku)
           '&::before': {
             content: '""',
             display: { xs: 'block', md: 'none' },
             position: 'absolute',
-            left: 0,
+            left: '-516px',
             top: '-82px',
             bottom: '-82px',
-            width: '11px',
+            width: '527px',
             borderRadius: '0 60px 60px 0',
             bgcolor: colors.blue,
           },

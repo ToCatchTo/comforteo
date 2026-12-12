@@ -6,7 +6,6 @@ import DataState from '@/components/DataState'
 import JsonLd from '@/components/JsonLd'
 import Layout from '@/components/Layout'
 import PageHero from '@/components/PageHero'
-import RevealOnScroll from '@/components/RevealOnScroll'
 import Seo from '@/components/Seo'
 import content from '@/content/content'
 import { useFetch } from '@/hooks/useFetch'
@@ -89,10 +88,10 @@ export default function ReferencesPage() {
               '@media (hover: hover)': { '& li:hover .card-image': { transform: 'scale(1.05)' }, '& li:hover h3': { textDecoration: 'underline' } },
             }}
           >
-            {data.map((reference, index) => (
-              <RevealOnScroll key={reference.id} component="li" delay={(index % 4) * 0.08}>
+            {data.map((reference) => (
+              <li key={reference.id}>
                 <ReferenceCard reference={reference} />
-              </RevealOnScroll>
+              </li>
             ))}
           </Box>
         )}
