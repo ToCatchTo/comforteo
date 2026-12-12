@@ -44,10 +44,6 @@ function ReferenceCard({ reference }: { reference: Reference }) {
         display: 'block',
         color: colors.blue,
         textDecoration: 'none',
-        textUnderlineOffset: '5px',
-        '@media (hover: hover)': {
-          '&:hover h3': { textDecoration: 'underline' },
-        },
       }}
     >
       {card}
@@ -88,8 +84,9 @@ export default function ReferencesPage() {
               m: 0,
               p: 0,
               listStyle: 'none',
-              // Přiblížení fotky při najetí myší
-              '@media (hover: hover)': { '& li:hover .card-image': { transform: 'scale(1.05)' } },
+              '& h3': { textUnderlineOffset: '5px' },
+              // Přiblížení fotky a podtržení názvu při najetí myší (u všech referencí, i bez odkazu)
+              '@media (hover: hover)': { '& li:hover .card-image': { transform: 'scale(1.05)' }, '& li:hover h3': { textDecoration: 'underline' } },
             }}
           >
             {data.map((reference, index) => (

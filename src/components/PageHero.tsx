@@ -13,10 +13,12 @@ interface PageHeadingProps {
   title: string
   perex: string
   onPhoto?: boolean
+  // Najetí nadpisu a perexu při načtení (O nás bez animace)
+  animate?: boolean
 }
 
 // Drobečková navigace (mobil), nadpis H1 a perex
-export function PageHeading({ breadcrumb, title, perex, onPhoto = false }: PageHeadingProps) {
+export function PageHeading({ breadcrumb, title, perex, onPhoto = false, animate = true }: PageHeadingProps) {
   return (
     <>
       <Box
@@ -40,14 +42,23 @@ export function PageHeading({ breadcrumb, title, perex, onPhoto = false }: PageH
           m: 0,
           mt: { xs: '8px', md: 0 },
           color: onPhoto ? colors.white : colors.beige,
-          ...fadeUp(0),
+          ...(animate ? fadeUp(0) : {}),
         }}
       >
         {title}
       </Box>
       <Box
         component="p"
-        sx={{ ...text.heroText, ...desktopLineBreaks, m: 0, mt: { xs: '28px', md: fluid(28, 30) }, maxWidth: '920px', ...fadeUp(0.15) }}
+        sx={{
+          ...text.heroText,
+          // Perex podstránek o stupeň slabší než na úvodu
+          fontWeight: 300,
+          ...desktopLineBreaks,
+          m: 0,
+          mt: { xs: '28px', md: fluid(28, 30) },
+          maxWidth: '920px',
+          ...(animate ? fadeUp(0.15) : {}),
+        }}
       >
         {perex}
       </Box>
@@ -68,7 +79,7 @@ interface PageHeroProps extends PageHeadingProps {
 }
 
 // Úvod podstránky s nadpisem, perexem a volitelným pravým sloupcem
-export default function PageHero({ breadcrumb, title, perex, variant = 'light', background, children, aside, sx }: PageHeroProps) {
+export default function PageHero({ breadcrumb, title, perex, variant = 'light', background, children, aside, animate = true, sx }: PageHeroProps) {
   const onPhoto = variant === 'photo'
   return (
     <Box
@@ -83,7 +94,7 @@ export default function PageHero({ breadcrumb, title, perex, variant = 'light', 
       {background}
       <Box sx={aside ? { position: 'relative', ...heroGrid } : { position: 'relative' }}>
         <Box sx={{ minWidth: 0 }}>
-          <PageHeading breadcrumb={breadcrumb} title={title} perex={perex} onPhoto={onPhoto} />
+          <PageHeading breadcrumb={breadcrumb} title={title} perex={perex} onPhoto={onPhoto} animate={animate} />
           {children}
         </Box>
         {aside}

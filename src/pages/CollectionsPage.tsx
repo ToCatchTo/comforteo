@@ -138,7 +138,7 @@ export default function CollectionsPage() {
                   <Box
                     component="a"
                     href={`#${collectionAnchor(collection)}`}
-                    sx={{ ...text.heroText, ...hoverUnderline, display: 'inline-flex', alignItems: 'center', gap: '12px', color: colors.white }}
+                    sx={{ ...text.heroText, fontWeight: 300, ...hoverUnderline, display: 'inline-flex', alignItems: 'center', gap: '12px', color: colors.white }}
                   >
                     {collectionShortTitle(collection)}
                     <CircleArrowDownIcon size="25px" />

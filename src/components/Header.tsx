@@ -11,12 +11,30 @@ import { text } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
 
+// Odsazení a výška pilulky (stejné hodnoty má scroll-padding v theme.ts)
+const NAV_TOP = fluid(40, 80)
+const NAV_HEIGHT = fluid(72, 96)
+
 export type HeaderVariant = 'home' | 'photo' | 'light'
 
 interface HeaderProps {
   // home: logo je v hero, photo: bílé logo přes fotku, light: modré logo na bílé
   variant: HeaderVariant
 }
+
+// Pilulka navigace (desktop): pevná pozice vpravo nahoře, rozměry seznamu a položek
+const pillPosition = { position: 'fixed', top: NAV_TOP, right: layout.pageGutter } as const
+const pillList = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: fluid(20, 103),
+  height: NAV_HEIGHT,
+  m: 0,
+  pl: fluid(40, 89),
+  pr: fluid(40, 98),
+  listStyle: 'none',
+} as const
+const pillItem = { ...text.nav, display: 'inline-block', py: '8px', whiteSpace: 'nowrap' } as const
 
 // Hlavička: logo, navigační „pilulka“ (desktop) a pevné kruhové tlačítko menu (mobil a tablet)
 export default function Header({ variant }: HeaderProps) {
@@ -46,37 +64,21 @@ export default function Header({ variant }: HeaderProps) {
         </Box>
       )}
 
-      {/* Desktop: navigace v pilulce vpravo nahoře */}
-      <Box
-        component="nav"
-        aria-label={nav.label}
-        sx={{
-          display: { xs: 'none', lg: 'block' },
-          position: 'absolute',
-          top: fluid(40, 80),
-          right: layout.pageGutter,
-        }}
-      >
-        {/* Podklad pilulky podle návrhu: béžová s krytím 0,75 v režimu násobení (multiply); text je bílý nad ním (kontrast nesplňuje WCAG AA, viz DOC.md) */}
-        <Box
-          aria-hidden="true"
-          sx={{ position: 'absolute', inset: 0, zIndex: 10, borderRadius: '48px', bgcolor: colors.beigePill, mixBlendMode: 'multiply' }}
-        />
-        <Box
-          component="ul"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: fluid(20, 103),
-            position: 'relative',
-            zIndex: 11,
-            height: fluid(72, 96),
-            m: 0,
-            pl: fluid(40, 89),
-            pr: fluid(40, 98),
-            listStyle: 'none',
-          }}
-        >
+      {/* Desktop: navigace v pilulce vpravo nahoře, při posunu stránky zůstává na místě */}
+      <Box component="nav" aria-label={nav.label} sx={{ display: { xs: 'none', lg: 'block' } }}>
+        {/* Podklad pilulky podle návrhu: béžová s krytím 0,75 v režimu násobení (multiply); text je bílý nad ním (kontrast nesplňuje WCAG AA, viz DOC.md).
+            Podklad je samostatná pevná vrstva s neviditelnou kopií položek (stejná velikost jako seznam): pevná pozice dělá vlastní vrstvu,
+            takže násobení musí mít přímo ten prvek, ne jeho rodič */}
+        <Box aria-hidden="true" sx={{ ...pillPosition, zIndex: 20, borderRadius: '48px', bgcolor: colors.beigePill, mixBlendMode: 'multiply' }}>
+          <Box sx={{ ...pillList, visibility: 'hidden' }}>
+            {nav.items.map((item) => (
+              <Box key={item.to} component="span" sx={pillItem}>
+                {item.label}
+              </Box>
+            ))}
+          </Box>
+        </Box>
+        <Box component="ul" sx={{ ...pillPosition, ...pillList, zIndex: 21 }}>
           {nav.items.map((item) => (
             <li key={item.to}>
               <Box
@@ -84,16 +86,15 @@ export default function Header({ variant }: HeaderProps) {
                 to={item.to}
                 end
                 sx={{
-                  ...text.nav,
-                  display: 'inline-block',
-                  py: '8px',
+                  ...pillItem,
                   color: colors.white,
                   textDecoration: 'none',
                   textUnderlineOffset: '3px',
                   textDecorationThickness: '1px',
-                  whiteSpace: 'nowrap',
+                  transition: 'filter 0.2s ease-out',
                   '&[aria-current="page"]': { textDecoration: 'underline' },
-                  '@media (hover: hover)': { '&:hover': { textDecoration: 'underline' } },
+                  // Najetí myší: podtržení a ztmavení textu
+                  '@media (hover: hover)': { '&:hover': { textDecoration: 'underline', filter: 'brightness(0.82)' } },
                 }}
               >
                 {item.label}

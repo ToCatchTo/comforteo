@@ -66,7 +66,7 @@ export default function CtaBox({ top = [80, 167] }: { top?: [number, number] }) 
             <PillButton key={button.to} label={button.label} to={button.to} variant="light" />
           ))}
         </Box>
-        <Box component="p" sx={{ ...text.note, m: 0, mt: { xs: '40px', md: fluid(40, 50) }, textAlign: { xs: 'center', md: 'left' } }}>
+        <Box component="p" sx={{ ...text.note, fontWeight: 300, m: 0, mt: { xs: '40px', md: fluid(40, 50) }, textAlign: { xs: 'center', md: 'left' } }}>
           {cta.note}
         </Box>
       </Box>

@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material/styles'
+import { fluid } from '@/utils/fluid'
 
 // Barvy podle XD návrhu
 export const colors = {
@@ -50,6 +51,8 @@ const theme = createTheme({
         html: {
           WebkitTextSizeAdjust: '100%',
           '@media (prefers-reduced-motion: no-preference)': { scrollBehavior: 'smooth' },
+          // Desktop: kotvy nezajedou pod pevnou pilulku navigace (horní odsazení + výška pilulky + 24 px)
+          '@media (min-width: 1200px)': { scrollPaddingTop: `calc(${fluid(40, 80)} + ${fluid(72, 96)} + 24px)` },
         },
         body: {
           color: colors.blue,
@@ -61,8 +64,7 @@ const theme = createTheme({
         ':focus-visible': focusRing,
         // Prvky na tmavém podkladu mají bílý focus
         '[data-surface="dark"] :focus-visible': { outlineColor: colors.white, boxShadow: `0 0 0 6px ${colors.blue}` },
-        // Odznak reCAPTCHA je skrytý, pod formulářem je povinný text o reCAPTCHA
-        '.grecaptcha-badge': { visibility: 'hidden' },
+        // Odznak reCAPTCHA zůstává viditelný (Google dovoluje skrýt ho jen s textem pod formulářem, ten byl odebrán)
         '@media (prefers-reduced-motion: reduce)': {
           '*, *::before, *::after': {
             animationDuration: '0.01ms !important',

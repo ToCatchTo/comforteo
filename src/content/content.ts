@@ -114,7 +114,7 @@ const content = {
     perex: 'Evropský výrobce. Český partner. Pokoje, kam se hosté vracejí.',
     heroAlt: 'Čalouněná postel Comforteo v modré látce',
     anchorsLabel: 'Přejít na kolekci',
-    viewCollection: { strong: 'Prohlédnout', rest: ' kolekci' },
+    viewCollection: { strong: 'Prohlédnout kolekci', rest: '' },
     // Doplnění pro čtečky: odkaz vede na PDF v novém okně
     pdfHint: '(PDF, otevře se v novém okně)',
     more: 'Více',
@@ -197,12 +197,6 @@ const content = {
     submit: 'Odeslat',
     sending: 'Odesíláme…',
     counter: (length: number, max: number) => `${length} / ${max} znaků`,
-    // reCAPTCHA: při skrytém odznaku je text povinný (podmínky Google)
-    recaptchaBefore: 'Formulář chrání reCAPTCHA od Googlu, platí ',
-    recaptchaPrivacy: 'zásady ochrany soukromí',
-    recaptchaAnd: ' a ',
-    recaptchaTerms: 'smluvní podmínky',
-    recaptchaAfter: ' Googlu.',
     errors: {
       summary: 'Formulář obsahuje chyby. Opravte prosím zvýrazněná pole.',
       nameRequired: 'Vyplňte jméno a příjmení.',

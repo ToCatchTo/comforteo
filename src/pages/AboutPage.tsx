@@ -144,7 +144,7 @@ export default function AboutPage() {
     <Layout header="light">
       <Seo path={paths.about} title={meta.title} description={meta.description} />
       <JsonLd data={breadcrumbJsonLd(about.breadcrumb, paths.about)} />
-      <PageHero breadcrumb={about.breadcrumb} title={about.title} perex={about.perex} aside={<RepresentativeAside />}>
+      <PageHero breadcrumb={about.breadcrumb} title={about.title} perex={about.perex} aside={<RepresentativeAside />} animate={false}>
         <Box sx={{ color: colors.blue, mt: { xs: '28px', md: fluid(28, 50) }, maxWidth: { md: '749px' } }}>
           {about.text.map((paragraph, index) => (
             <Box component="p" key={paragraph.slice(0, 24)} sx={{ ...text.body, fontWeight: { xs: 400, md: 500 }, m: 0, mt: index === 0 ? 0 : '25px' }}>

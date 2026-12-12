@@ -32,7 +32,7 @@ export const text = {
   benefitTitle: style(700, [20, 30], [30, 46]),
   checkItem: style(700, [20, 30], [25, 55]),
   heroText: style(400, [16, 20], [25, 30]),
-  ctaText: { ...style(500, [16, 24], [25, 35]), fontWeight: { xs: 400, md: 500 } },
+  ctaText: style(400, [16, 24], [25, 35]),
   bodyLarge: style(500, [16, 20], [25, 30]),
   body: style(500, [16, 16], [25, 25]),
   cardTitle: style(500, [20, 30], [20, 46]),

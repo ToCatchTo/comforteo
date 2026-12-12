@@ -288,18 +288,6 @@ export default function InquiryForm() {
         )}
       </Box>
 
-      {/* Povinná informace o reCAPTCHA (odznak je skrytý) */}
-      <Box component="p" sx={{ m: 0, mt: '20px', fontSize: '12px', lineHeight: '18px', textAlign: 'center' }}>
-        {form.recaptchaBefore}
-        <Box component="a" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" sx={inlineLink}>
-          {form.recaptchaPrivacy}
-        </Box>
-        {form.recaptchaAnd}
-        <Box component="a" href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" sx={inlineLink}>
-          {form.recaptchaTerms}
-        </Box>
-        {form.recaptchaAfter}
-      </Box>
     </Box>
   )
 }

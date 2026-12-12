@@ -13,6 +13,7 @@ import RevealOnScroll from '@/components/RevealOnScroll'
 import Seo from '@/components/Seo'
 import content from '@/content/content'
 import { useFetch } from '@/hooks/useFetch'
+import { useScrollZoom } from '@/hooks/useScrollZoom'
 import benefitsPhoto from '@/assets/images/benefits_photo.webp'
 import homeHero from '@/assets/images/home_hero.webp'
 import homeHeroMobile from '@/assets/images/home_hero_mobile.webp'
@@ -130,6 +131,8 @@ function CollectionCards() {
 
 // Pět výhod s fotkou
 function Benefits() {
+  // Fotka se při posunu k výhodám plynule oddálí
+  const zoomRef = useScrollZoom<HTMLImageElement>()
   const { home } = content
   return (
     <Box
@@ -171,23 +174,19 @@ function Benefits() {
         }}
       >
         {home.benefits.map((benefit, index) => (
-          <RevealOnScroll
-            key={benefit.title}
-            component="li"
-            delay={index * 0.08}
-            sx={{ mt: index === 0 ? 0 : { xs: '45px', md: fluid(45, 54) }, maxWidth: '536px' }}
-          >
+          <Box component="li" key={benefit.title} sx={{ mt: index === 0 ? 0 : { xs: '45px', md: fluid(45, 54) }, maxWidth: '536px' }}>
             <Box component="h3" sx={{ ...text.benefitTitle, m: 0 }}>
               {benefit.title}
             </Box>
             <Box component="p" sx={{ ...text.bodyLarge, ...desktopLineBreaks, m: 0, mt: { xs: '4px', md: fluid(4, 10) }, minHeight: { md: '60px' } }}>
               {benefit.text}
             </Box>
-          </RevealOnScroll>
+          </Box>
         ))}
       </Box>
       <ResponsiveImage
         src={benefitsPhoto}
+        imgRef={zoomRef}
         alt={home.benefitsPhotoAlt}
         width={1007}
         height={909}
