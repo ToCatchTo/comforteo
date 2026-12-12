@@ -114,13 +114,8 @@ export default function Header({ variant }: HeaderProps) {
                     textDecoration: 'none',
                     textUnderlineOffset: '3px',
                     textDecorationThickness: '1px',
-                    // Prostor pro podklad při najetí myší (záporný okraj, rozložení pilulky se nemění)
-                    px: '12px',
-                    mx: '-12px',
-                    borderRadius: '48px',
-                    transition: 'background-color 0.2s ease-out',
-                    // Najetí myší: podtržení a jemný tmavší zaoblený podklad; text zůstává bílý a čitelný na světlém i tmavém pozadí
-                    '@media (hover: hover)': { '&:hover': { textDecoration: 'underline', bgcolor: 'rgba(0, 0, 0, 0.18)' } },
+                    // Najetí myší: jen podtržení, text zůstává bílý (bez ztmavení, aby byl čitelný i na světlém pozadí)
+                    '@media (hover: hover)': { '&:hover': { textDecoration: 'underline' } },
                   }}
                 >
                   {item.label}
