@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Box } from '@mui/material'
 import { Link as RouterLink, NavLink } from 'react-router-dom'
 import content from '@/content/content'
@@ -22,19 +22,25 @@ interface HeaderProps {
   variant: HeaderVariant
 }
 
-// Pilulka navigace (desktop): pevná pozice vpravo nahoře, rozměry seznamu a položek
+// Pilulka navigace (desktop): pevná pozice vpravo nahoře. Šířka podle obsahu s mezerami z návrhu, doleva se roztáhne,
+// kolik potřebuje; jen kde je v hlavičce logo, smí sahat nejvýš k logu (pak se zmenší mezery mezi položkami, ne pod 20 px)
 const pillPosition = { position: 'fixed', top: NAV_TOP, right: layout.pageGutter } as const
-const pillList = {
-  display: 'flex',
-  alignItems: 'center',
-  // Mezery se počítají od 900 px (od té šířky je pilulka vidět), aby se vešla vedle loga i na užším desktopu
-  gap: fluid(20, 103, 900),
-  height: NAV_HEIGHT,
-  m: 0,
-  pl: fluid(40, 89, 900),
-  pr: fluid(40, 98, 900),
-  listStyle: 'none',
-} as const
+const pillList = (withLogo: boolean) =>
+  ({
+    display: 'flex',
+    alignItems: 'center',
+    width: 'max-content',
+    maxWidth: withLogo
+      ? `calc(100% - ${layout.pageGutter.md} - ${layout.contentGutter.md} - ${layout.logo.width} - 32px)`
+      : `calc(100% - 2 * ${layout.pageGutter.md})`,
+    height: NAV_HEIGHT,
+    m: 0,
+    pl: fluid(40, 89),
+    pr: fluid(40, 98),
+    listStyle: 'none',
+  }) as const
+// Mezera mezi položkami: podle návrhu, smrskne se jen při nedostatku místa
+const pillGap = { flexShrink: 1, width: fluid(20, 103), minWidth: '20px' } as const
 const pillItem = { ...text.nav, display: 'inline-block', py: '8px', whiteSpace: 'nowrap' } as const
 
 // Hlavička: logo, navigační „pilulka“ (desktop) a pevné kruhové tlačítko menu (mobil a tablet)
@@ -42,6 +48,8 @@ export default function Header({ variant }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { nav, paths, brand } = content
   const overPhoto = variant !== 'light'
+  // Na úvodu je logo v hero, v hlavičce ne
+  const withLogo = variant !== 'home'
 
   // Hlavička bez z-indexu: nesmí být samostatná vrstva, aby se pilulka mohla násobit (multiply) s fotkou pod ní
   return (
@@ -70,36 +78,51 @@ export default function Header({ variant }: HeaderProps) {
         {/* Podklad pilulky podle návrhu: béžová s krytím 0,75 v režimu násobení (multiply); text je bílý nad ním (kontrast nesplňuje WCAG AA, viz DOC.md).
             Podklad je samostatná pevná vrstva s neviditelnou kopií položek (stejná velikost jako seznam): pevná pozice dělá vlastní vrstvu,
             takže násobení musí mít přímo ten prvek, ne jeho rodič */}
-        <Box aria-hidden="true" sx={{ ...pillPosition, zIndex: 20, borderRadius: '48px', bgcolor: colors.beigePill, mixBlendMode: 'multiply' }}>
-          <Box sx={{ ...pillList, visibility: 'hidden' }}>
-            {nav.items.map((item) => (
-              <Box key={item.to} component="span" sx={pillItem}>
+        <Box
+          aria-hidden="true"
+          sx={{
+            ...pillPosition,
+            ...pillList(withLogo),
+            zIndex: 20,
+            borderRadius: '48px',
+            bgcolor: colors.beigePill,
+            mixBlendMode: 'multiply',
+            '& > *': { visibility: 'hidden' },
+          }}
+        >
+          {nav.items.map((item, index) => (
+            <Fragment key={item.to}>
+              {index > 0 && <Box sx={pillGap} />}
+              <Box component="span" sx={pillItem}>
                 {item.label}
               </Box>
-            ))}
-          </Box>
+            </Fragment>
+          ))}
         </Box>
-        <Box component="ul" sx={{ ...pillPosition, ...pillList, zIndex: 21 }}>
-          {nav.items.map((item) => (
-            <li key={item.to}>
-              <Box
-                component={NavLink}
-                to={item.to}
-                end
-                sx={{
-                  ...pillItem,
-                  color: colors.white,
-                  textDecoration: 'none',
-                  textUnderlineOffset: '3px',
-                  textDecorationThickness: '1px',
-                  transition: 'filter 0.2s ease-out',
-                  // Najetí myší: podtržení a ztmavení textu
-                  '@media (hover: hover)': { '&:hover': { textDecoration: 'underline', filter: 'brightness(0.82)' } },
-                }}
-              >
-                {item.label}
-              </Box>
-            </li>
+        <Box component="ul" sx={{ ...pillPosition, ...pillList(withLogo), zIndex: 21 }}>
+          {nav.items.map((item, index) => (
+            <Fragment key={item.to}>
+              {index > 0 && <Box component="li" aria-hidden="true" sx={pillGap} />}
+              <li>
+                <Box
+                  component={NavLink}
+                  to={item.to}
+                  end
+                  sx={{
+                    ...pillItem,
+                    color: colors.white,
+                    textDecoration: 'none',
+                    textUnderlineOffset: '3px',
+                    textDecorationThickness: '1px',
+                    transition: 'filter 0.2s ease-out',
+                    // Najetí myší: podtržení a ztmavení textu
+                    '@media (hover: hover)': { '&:hover': { textDecoration: 'underline', filter: 'brightness(0.82)' } },
+                  }}
+                >
+                  {item.label}
+                </Box>
+              </li>
+            </Fragment>
           ))}
         </Box>
       </Box>
