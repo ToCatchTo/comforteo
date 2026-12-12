@@ -92,7 +92,6 @@ export default function Header({ variant }: HeaderProps) {
                   textUnderlineOffset: '3px',
                   textDecorationThickness: '1px',
                   transition: 'filter 0.2s ease-out',
-                  '&[aria-current="page"]': { textDecoration: 'underline' },
                   // Najetí myší: podtržení a ztmavení textu
                   '@media (hover: hover)': { '&:hover': { textDecoration: 'underline', filter: 'brightness(0.82)' } },
                 }}

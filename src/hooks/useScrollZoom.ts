@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 
 // Fotka je při příjezdu do okna mírně přiblížená a při posunu se plynule oddálí na původní velikost.
-// Oddálení končí, když je střed rámu fotky uprostřed okna; pak už zůstává v klidu.
+// Oddalovat se začne, až je v okně vidět aspoň polovina fotky; skončí, když je střed rámu uprostřed okna, pak zůstává v klidu.
 // from: počáteční zvětšení. Rám (rodič obrázku) musí mít overflow: hidden. Při omezení pohybu se nic neděje.
-export function useScrollZoom<T extends HTMLElement>(from = 1.1) {
+export function useScrollZoom<T extends HTMLElement>(from = 1.2) {
   const ref = useRef<T>(null)
 
   useEffect(() => {
@@ -16,9 +16,10 @@ export function useScrollZoom<T extends HTMLElement>(from = 1.1) {
       queued = 0
       const rect = frame.getBoundingClientRect()
       const vh = window.innerHeight
-      // 0 = horní okraj rámu na spodku okna, 1 = střed rámu uprostřed okna
-      const travel = vh / 2 + rect.height / 2
-      const progress = Math.min(1, Math.max(0, (vh - rect.top) / travel))
+      // 0 = v okně je vidět polovina rámu (vyšší rám než okno: polovina okna), 1 = střed rámu uprostřed okna
+      const start = vh - Math.min(rect.height, vh) / 2
+      const end = vh / 2 - rect.height / 2
+      const progress = Math.min(1, Math.max(0, (start - rect.top) / (start - end)))
       img.style.transform = `scale(${(from - (from - 1) * progress).toFixed(4)})`
     }
     const onScroll = () => {

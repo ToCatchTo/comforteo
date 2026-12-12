@@ -114,7 +114,7 @@ const content = {
     perex: 'Evropský výrobce. Český partner. Pokoje, kam se hosté vracejí.',
     heroAlt: 'Čalouněná postel Comforteo v modré látce',
     anchorsLabel: 'Přejít na kolekci',
-    viewCollection: { strong: 'Prohlédnout kolekci', rest: '' },
+    viewCollection: { strong: 'Prohlédnout', rest: ' kolekci' },
     // Doplnění pro čtečky: odkaz vede na PDF v novém okně
     pdfHint: '(PDF, otevře se v novém okně)',
     more: 'Více',

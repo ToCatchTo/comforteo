@@ -17,7 +17,7 @@ import { useFetch } from '@/hooks/useFetch'
 import collectionsHero from '@/assets/images/collections_hero.webp'
 import collectionsHeroMobile from '@/assets/images/collections_hero_mobile.webp'
 import { SEO, breadcrumbJsonLd, collectionsJsonLd } from '@/seo'
-import { fadeIn, fadeUp, hoverUnderline } from '@/theme/interactions'
+import { hoverUnderline } from '@/theme/interactions'
 import { layout } from '@/theme/layout'
 import { desktopLineBreaks, text } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
@@ -121,7 +121,7 @@ export default function CollectionsPage() {
               width={1920}
               height={909}
               priority
-              sx={{ position: 'absolute', inset: 0, ...fadeIn(0) }}
+              sx={{ position: 'absolute', inset: 0 }}
             />
           </>
         }
@@ -130,7 +130,7 @@ export default function CollectionsPage() {
           <Box
             component="nav"
             aria-label={collections.anchorsLabel}
-            sx={{ display: { xs: 'none', md: 'block' }, mt: fluid(48, 98), ...fadeUp(0.3) }}
+            sx={{ display: { xs: 'none', md: 'block' }, mt: fluid(48, 98) }}
           >
             <Box component="ul" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: fluid(32, 73), rowGap: '12px', m: 0, p: 0, listStyle: 'none' }}>
               {data.map((collection) => (
