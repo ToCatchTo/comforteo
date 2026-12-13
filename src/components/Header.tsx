@@ -114,9 +114,8 @@ export default function Header({ variant }: HeaderProps) {
                     textDecoration: 'none',
                     textUnderlineOffset: '3px',
                     textDecorationThickness: '1px',
-                    transition: 'filter 0.2s ease-out',
-                    // Najetí myší: podtržení a ztmavení textu
-                    '@media (hover: hover)': { '&:hover': { textDecoration: 'underline', filter: 'brightness(0.82)' } },
+                    // Najetí myší: jen podtržení, text zůstává bílý (bez ztmavení, aby byl čitelný i na světlém pozadí)
+                    '@media (hover: hover)': { '&:hover': { textDecoration: 'underline' } },
                   }}
                 >
                   {item.label}
