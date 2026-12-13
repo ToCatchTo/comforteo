@@ -49,5 +49,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Testy vždy se zkušebními daty (src/api/mock), i když je v .env.local token: nikdy nevolají skutečné API
+    env: { VITE_API_TOKEN: '' },
   },
 })
