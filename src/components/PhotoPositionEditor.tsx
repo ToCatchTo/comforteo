@@ -43,6 +43,8 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [variant, setVariant] = useState(() => pickVariant(variants, null))
   const [position, setPosition] = useState(() => loadPosition(variant.src) ?? variant.position)
+  // Ve které ose fotka přesahuje rámeček (jen tam jde posouvat); zjišťuje se při najetí myší
+  const [axes, setAxes] = useState<{ x: boolean; y: boolean } | null>(null)
   // Po tažení nespustit kliknutí (fotky v odkazech, např. karty kolekcí)
   const justDragged = useRef(false)
   const drag = useRef<{ moved: boolean; startX: number; startY: number; from: { x: number; y: number }; overflowX: number; overflowY: number } | null>(null)
@@ -61,22 +63,27 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
     return () => img.removeEventListener('load', sync)
   }, [img, variants, variant.src])
 
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!img || event.button !== 0 || !img.naturalWidth) return
-    // Rozměry bez transformace (přiblížení při posunu na úvodu)
+  // Přesah fotky přes rámeček v pixelech (rozměry bez transformace, např. přiblížení při posunu na úvodu)
+  const measure = () => {
+    if (!img?.naturalWidth) return null
     const boxW = img.clientWidth
     const boxH = img.clientHeight
     const scale = Math.max(boxW / img.naturalWidth, boxH / img.naturalHeight)
+    return { overflowX: img.naturalWidth * scale - boxW, overflowY: img.naturalHeight * scale - boxH }
+  }
+
+  const handlePointerEnter = () => {
+    const m = measure()
+    if (m) setAxes({ x: m.overflowX > 1, y: m.overflowY > 1 })
+  }
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const m = measure()
+    if (!m || event.button !== 0) return
+    setAxes({ x: m.overflowX > 1, y: m.overflowY > 1 })
     event.currentTarget.setPointerCapture(event.pointerId)
     event.preventDefault()
-    drag.current = {
-      moved: false,
-      startX: event.clientX,
-      startY: event.clientY,
-      from: parsePosition(position),
-      overflowX: img.naturalWidth * scale - boxW,
-      overflowY: img.naturalHeight * scale - boxH,
-    }
+    drag.current = { moved: false, startX: event.clientX, startY: event.clientY, from: parsePosition(position), ...m }
   }
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -85,8 +92,8 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
     // Fotka jde za kurzorem: posun doprava zmenšuje procento (ukáže se víc z levé části)
     const dx = event.clientX - state.startX
     const dy = event.clientY - state.startY
-    const x = state.overflowX > 0 ? state.from.x - (dx / state.overflowX) * 100 : state.from.x
-    const y = state.overflowY > 0 ? state.from.y - (dy / state.overflowY) * 100 : state.from.y
+    const x = state.overflowX > 1 ? state.from.x - (dx / state.overflowX) * 100 : state.from.x
+    const y = state.overflowY > 1 ? state.from.y - (dy / state.overflowY) * 100 : state.from.y
     state.moved = true
     setPosition(formatPosition({ x, y }))
   }
@@ -108,6 +115,7 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
 
   return (
     <Box
+      onPointerEnter={handlePointerEnter}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -136,9 +144,12 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
         // Štítek: název fotky, aktuální hodnota a návrat na výchozí
         onPointerDown={(event) => event.stopPropagation()}
         sx={{
+          // Nahoře uprostřed: zaoblené rohy fotek ho neuříznou
           position: 'absolute',
-          top: '8px',
-          left: '8px',
+          top: '12px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          whiteSpace: 'nowrap',
           zIndex: 30,
           display: 'flex',
           alignItems: 'center',
@@ -155,6 +166,9 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
       >
         <span>
           {variant.label}: {position}
+          {axes && !axes.x && !axes.y && ' · nelze posunout (poměr fotky = poměr rámečku, je vidět celá)'}
+          {axes && axes.x && !axes.y && ' · jen vodorovně'}
+          {axes && !axes.x && axes.y && ' · jen svisle'}
         </span>
         <Box
           component="button"
