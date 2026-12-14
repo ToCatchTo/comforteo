@@ -2,9 +2,8 @@ import { Box } from '@mui/material'
 import content from '@/content/content'
 import PillButton from '@/components/PillButton'
 import ResponsiveImage from '@/components/ResponsiveImage'
-// Desktop: široká fotka z patičky Kontaktu, aby šel výřez posouvat (object-position v content.photos.cta)
+// Široká fotka z patičky Kontaktu ve všech šířkách, výřez a přiblížení podle pásem v content.photos.cta
 import ctaPhoto from '@/assets/images/contact_footer.webp'
-import ctaPhotoMobile from '@/assets/images/cta_photo_mobile.webp'
 import { drawUnderline } from '@/theme/interactions'
 import { layout } from '@/theme/layout'
 import { desktopLineBreaks, text } from '@/theme/textStyles'
@@ -83,7 +82,6 @@ export default function CtaBox({ top = [80, 167] }: { top?: [number, number] }) 
         <ResponsiveImage
           src={ctaPhoto}
           photo="cta"
-          mobileSrc={ctaPhotoMobile}
           alt={cta.photoAlt}
           width={1920}
           height={909}
