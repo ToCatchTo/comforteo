@@ -281,7 +281,7 @@ const content = {
     collectionsHero: { position: 'center', positionMobile: 'center' },
     aboutStory: { position: 'center' },
     aboutProduction: { position: 'center' },
-    cta: { position: 'center', positionMobile: 'center' },
+    cta: { position: '70% 50%', positionMobile: 'center' },
     contactFooter: { position: 'center', positionMobile: 'center' },
   } as Record<string, { position: string; positionMobile?: string }>,
 
