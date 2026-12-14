@@ -3,6 +3,7 @@ import type { Ref } from 'react'
 import { Box } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
 import content from '@/content/content'
+import { photoStyle } from '@/utils/photoPosition'
 
 // Ladění výřezu tažením jen v dev režimu (v produkci je null a editor se do buildu nedostane)
 const PhotoPositionEditor = import.meta.env.DEV ? lazy(() => import('@/components/PhotoPositionEditor')) : null
@@ -35,11 +36,16 @@ export default function ResponsiveImage({ src, mobileSrc, photo, alt, width, hei
   const positions = photo ? content.photos[photo] : undefined
   const position = positions?.position ?? 'center'
   const positionMobile = positions?.positionMobile ?? position
+  const zoom = positions?.zoom ?? 1
+  const zoomMobile = positions?.zoomMobile ?? zoom
   // Mobilní výřez platí tam, kde se načítá mobilní fotka (stejná hranice jako <source>)
-  const objectPosition = mobileSrc ? { xs: positionMobile, sm: position } : position
+  const desktopStyle = photoStyle(position, zoom)
+  const mobileStyle = photoStyle(positionMobile, zoomMobile)
+  const photoSx = mobileSrc ? { ...mobileStyle, '@media (min-width: 600px)': { transform: 'none', ...desktopStyle } } : desktopStyle
 
-  const renderPicture = (pictureSx: SxProps<Theme> | undefined, currentPosition: typeof objectPosition, ref: Ref<HTMLImageElement> | undefined) => (
-    <Box component="picture" sx={{ display: 'block', ...pictureSx }}>
+  const renderPicture = (pictureSx: SxProps<Theme> | undefined, currentPhotoSx: object, ref: Ref<HTMLImageElement> | undefined) => (
+    // overflow: hidden ořízne přiblíženou fotku (zoom) na rozměr rámečku
+    <Box component="picture" sx={{ display: 'block', overflow: 'hidden', ...pictureSx }}>
       {mobileSrc && <source media="(max-width: 599px)" srcSet={mobileSrc} />}
       <Box
         component="img"
@@ -52,19 +58,19 @@ export default function ResponsiveImage({ src, mobileSrc, photo, alt, width, hei
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : undefined}
         draggable={false}
-        sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', objectPosition: currentPosition, ...imgSx }}
+        sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', ...currentPhotoSx, ...imgSx }}
       />
     </Box>
   )
 
   if (PhotoPositionEditor && photo) {
-    const variants = [{ src, label: photo, position }]
-    if (mobileSrc) variants.push({ src: mobileSrc, label: `${photo} (mobil)`, position: positionMobile })
+    const variants = [{ src, label: photo, position, zoom }]
+    if (mobileSrc) variants.push({ src: mobileSrc, label: `${photo} (mobil)`, position: positionMobile, zoom: zoomMobile })
     return (
-      <Suspense fallback={renderPicture(sx, objectPosition, imgRef)}>
+      <Suspense fallback={renderPicture(sx, photoSx, imgRef)}>
         <PhotoPositionEditor variants={variants} sx={sx}>
-          {({ position: edited, imgRef: editorRef }) =>
-            renderPicture({ width: '100%', height: '100%' }, edited, (el: HTMLImageElement | null) => {
+          {({ position: edited, zoom: editedZoom, imgRef: editorRef }) =>
+            renderPicture({ width: '100%', height: '100%' }, photoStyle(edited, editedZoom), (el: HTMLImageElement | null) => {
               editorRef(el)
               assignRef(imgRef, el)
             })
@@ -74,5 +80,5 @@ export default function ResponsiveImage({ src, mobileSrc, photo, alt, width, hei
     )
   }
 
-  return renderPicture(sx, objectPosition, imgRef)
+  return renderPicture(sx, photoSx, imgRef)
 }

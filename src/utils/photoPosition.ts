@@ -66,3 +66,49 @@ export function clearPosition(src: string): void {
     // Úložiště nedostupné
   }
 }
+
+// Přiblížení fotky (CSS transform: scale s transform-origin podle výřezu): 1 až 3, krok 0,05
+export const ZOOM_MIN = 1
+export const ZOOM_MAX = 3
+export const ZOOM_STEP = 0.05
+
+export function parseZoom(value: string | number | null | undefined): number {
+  const number = typeof value === 'number' ? value : Number.parseFloat(String(value ?? '').replace(',', '.'))
+  if (!Number.isFinite(number)) return 1
+  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Number((Math.round(number / ZOOM_STEP) * ZOOM_STEP).toFixed(2))))
+}
+
+// Zoom na text (bez zbytečných nul: 1, 1.35)
+export const formatZoom = (zoom: number): string => String(Number(parseZoom(zoom).toFixed(2)))
+
+const zoomKey = (src: string) => `photo-zoom:${src}`
+
+export function loadZoom(src: string): number | null {
+  try {
+    const value = localStorage.getItem(zoomKey(src))
+    return value === null ? null : parseZoom(value)
+  } catch {
+    return null
+  }
+}
+
+export function saveZoom(src: string, zoom: number): void {
+  try {
+    localStorage.setItem(zoomKey(src), formatZoom(zoom))
+  } catch {
+    // Úložiště nedostupné
+  }
+}
+
+export function clearZoom(src: string): void {
+  try {
+    localStorage.removeItem(zoomKey(src))
+  } catch {
+    // Úložiště nedostupné
+  }
+}
+
+// Styl <img> pro výřez a přiblížení: stejný v editoru (dev) i v produkci
+export function photoStyle(position: string, zoom = 1) {
+  return zoom > 1 ? { objectPosition: position, transform: `scale(${formatZoom(zoom)})`, transformOrigin: position } : { objectPosition: position }
+}

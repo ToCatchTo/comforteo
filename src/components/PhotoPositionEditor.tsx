@@ -2,9 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { Box } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { clearPosition, formatPosition, loadPosition, parsePosition, savePosition } from '@/utils/photoPosition'
+import {
+  clearPosition,
+  clearZoom,
+  formatPosition,
+  formatZoom,
+  loadPosition,
+  loadZoom,
+  parsePosition,
+  parseZoom,
+  savePosition,
+  saveZoom,
+  ZOOM_STEP,
+} from '@/utils/photoPosition'
 
-// DOČASNÝ nástroj jen pro dev režim: ladění výřezu fotek (object-position) tažením myší.
+// DOČASNÝ nástroj jen pro dev režim: ladění výřezu fotek (object-position) tažením myší
+// a přiblížení (zoom) kolečkem myši nebo tlačítky − / + ve štítku.
 // Načítá se přes lazy import jen při import.meta.env.DEV, do produkčního buildu se nedostane.
 // Až budou hodnoty v content.ts, editor se zase odpojí.
 
@@ -13,8 +26,9 @@ export interface PhotoVariant {
   src: string
   // Název do štítku, podle něj se hodnota zapíše do content.ts
   label: string
-  // Výchozí hodnota z content.ts
+  // Výchozí hodnoty z content.ts
   position: string
+  zoom: number
 }
 
 interface PhotoPositionEditorProps {
@@ -22,8 +36,10 @@ interface PhotoPositionEditorProps {
   // Styl obalu (přebírá roli původního obalu fotky)
   sx?: SxProps<Theme>
   // Vykreslí fotku: object-position a ref na <img> dodá editor
-  children: (photo: { position: string; imgRef: (el: HTMLImageElement | null) => void }) => ReactNode
+  children: (photo: { position: string; zoom: number; imgRef: (el: HTMLImageElement | null) => void }) => ReactNode
 }
+
+const labelButton = { font: 'inherit', color: 'inherit', bgcolor: 'rgba(255,255,255,0.2)', border: 0, borderRadius: '4px', px: '6px', cursor: 'pointer', '&:disabled': { opacity: 0.4, cursor: 'default' } } as const
 
 const absolute = (src: string) => new URL(src, window.location.href).href
 
@@ -43,6 +59,8 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [variant, setVariant] = useState(() => pickVariant(variants, null))
   const [position, setPosition] = useState(() => loadPosition(variant.src) ?? variant.position)
+  const [zoom, setZoom] = useState(() => loadZoom(variant.src) ?? variant.zoom)
+  const [wrapper, setWrapper] = useState<HTMLDivElement | null>(null)
   // Ve které ose fotka přesahuje rámeček (jen tam jde posouvat); zjišťuje se při najetí myší
   const [axes, setAxes] = useState<{ x: boolean; y: boolean } | null>(null)
   // Po tažení nespustit kliknutí (fotky v odkazech, např. karty kolekcí)
@@ -57,6 +75,7 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
       if (next.src === variant.src) return
       setVariant(next)
       setPosition(loadPosition(next.src) ?? next.position)
+      setZoom(loadZoom(next.src) ?? next.zoom)
     }
     if (img.complete) sync()
     img.addEventListener('load', sync)
@@ -68,8 +87,31 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
     if (!img?.naturalWidth) return null
     const boxW = img.clientWidth
     const boxH = img.clientHeight
-    const scale = Math.max(boxW / img.naturalWidth, boxH / img.naturalHeight)
+    // Přiblížení (scale kolem bodu výřezu) zvětší přesah: okraj fotky se posouvá o (šířka × zoom − rámeček) na 100 %
+    const scale = Math.max(boxW / img.naturalWidth, boxH / img.naturalHeight) * zoom
     return { overflowX: img.naturalWidth * scale - boxW, overflowY: img.naturalHeight * scale - boxH }
+  }
+
+  // Kolečko myši nad fotkou mění přiblížení (nativní posluchač, aby šlo zabránit posunu stránky)
+  useEffect(() => {
+    if (!wrapper) return
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      setZoom((prev) => {
+        const next = parseZoom(prev + (event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP))
+        saveZoom(variant.src, next)
+        return next
+      })
+    }
+    wrapper.addEventListener('wheel', onWheel, { passive: false })
+    return () => wrapper.removeEventListener('wheel', onWheel)
+  }, [wrapper, variant.src])
+
+  const changeZoom = (delta: number) => {
+    const next = parseZoom(zoom + delta)
+    setZoom(next)
+    saveZoom(variant.src, next)
+    setAxes(null)
   }
 
   const handlePointerEnter = () => {
@@ -110,11 +152,15 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
 
   const reset = () => {
     clearPosition(variant.src)
+    clearZoom(variant.src)
     setPosition(variant.position)
+    setZoom(variant.zoom)
+    setAxes(null)
   }
 
   return (
     <Box
+      ref={setWrapper}
       onPointerEnter={handlePointerEnter}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -139,7 +185,7 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
         ...sx,
       }}
     >
-      {children({ position, imgRef: setImg })}
+      {children({ position, zoom, imgRef: setImg })}
       <Box
         // Štítek: název fotky, aktuální hodnota a návrat na výchozí
         onPointerDown={(event) => event.stopPropagation()}
@@ -165,17 +211,25 @@ export default function PhotoPositionEditor({ variants, sx, children }: PhotoPos
         }}
       >
         <span>
-          {variant.label}: {position}
+          {variant.label}: {position} · {formatZoom(zoom)}×
           {axes && !axes.x && !axes.y && ' · nelze posunout (poměr fotky = poměr rámečku, je vidět celá)'}
           {axes && axes.x && !axes.y && ' · jen vodorovně'}
           {axes && !axes.x && axes.y && ' · jen svisle'}
         </span>
+        {[
+          ['−', -ZOOM_STEP],
+          ['+', ZOOM_STEP],
+        ].map(([sign, delta]) => (
+          <Box key={sign} component="button" type="button" aria-label={sign === '+' ? 'přiblížit' : 'oddálit'} onClick={() => changeZoom(delta as number)} sx={labelButton}>
+            {sign}
+          </Box>
+        ))}
         <Box
           component="button"
           type="button"
           onClick={reset}
-          disabled={position === variant.position}
-          sx={{ font: 'inherit', color: 'inherit', bgcolor: 'rgba(255,255,255,0.2)', border: 0, borderRadius: '4px', px: '6px', cursor: 'pointer', '&:disabled': { opacity: 0.4, cursor: 'default' } }}
+          disabled={position === variant.position && zoom === variant.zoom}
+          sx={labelButton}
         >
           zpět
         </Box>

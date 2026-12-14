@@ -274,16 +274,16 @@ const content = {
   },
 
   // Výřez fotek s object-fit: cover (CSS object-position, např. 'center top' nebo '30% 70%'),
-  // positionMobile pro mobilní výřez do 600 px; výchozí 'center'. Ladí se v dev režimu tažením fotky (PhotoPositionEditor)
+  // positionMobile pro mobilní výřez do 600 px; výchozí 'center'. zoom / zoomMobile = přiblížení 1–3 (výchozí 1). Ladí se v dev režimu tažením fotky (PhotoPositionEditor)
   photos: {
     homeHero: { position: 'center', positionMobile: 'center' },
     benefits: { position: 'center' },
     collectionsHero: { position: 'center', positionMobile: 'center' },
     aboutStory: { position: 'center' },
     aboutProduction: { position: 'center' },
-    cta: { position: '70% 50%', positionMobile: 'center' },
+    cta: { position: '85% 50%', positionMobile: 'center', zoom: 1 },
     contactFooter: { position: 'center', positionMobile: 'center' },
-  } as Record<string, { position: string; positionMobile?: string }>,
+  } as Record<string, { position: string; positionMobile?: string; zoom?: number; zoomMobile?: number }>,
 
   matfix: {
     // Rok se doplní dynamicky
