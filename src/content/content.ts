@@ -273,6 +273,40 @@ const content = {
     ],
   },
 
+  // Výřez fotek s object-fit: cover (CSS object-position, např. 'center top' nebo '30% 70%') a přiblížení zoom (1 = bez přiblížení).
+  // Pásma: position / zoom od 900 px, positionTablet / zoomTablet 600–899 px, positionMobile / zoomMobile do 599 px;
+  // chybějící pásmo převezme hodnotu širšího, výchozí 'center' a 1.
+  // focus (jen desktop): bod fotky (zlomky 0–1) držený ve středu rámečku, který na desktopu mění poměr stran se šířkou okna.
+  photos: {
+    homeHero: { position: 'center', positionMobile: 'center' },
+    benefits: { position: 'center' },
+    collectionsHero: { position: 'center', positionMobile: 'center' },
+    aboutStory: { position: 'center' },
+    aboutProduction: { position: 'center' },
+    // Desktop: výřez „94% 52% · 1.2×“ nastavený v rámečku 1035 × 745 px, přepočtený na bod ve středu rámečku
+    cta: {
+      position: '94% 52%',
+      zoom: 1.2,
+      focus: { x: 0.7, y: 0.5, zoom: 1.2 },
+      positionTablet: '60% 52%',
+      zoomTablet: 1,
+      positionMobile: '78% 50%',
+      zoomMobile: 1,
+    },
+    contactFooter: { position: 'center', positionMobile: 'center' },
+  } as Record<
+    string,
+    {
+      position: string
+      zoom?: number
+      focus?: { x: number; y: number; zoom: number }
+      positionTablet?: string
+      zoomTablet?: number
+      positionMobile?: string
+      zoomMobile?: number
+    }
+  >,
+
   matfix: {
     // Rok se doplní dynamicky
     madeBy: 'tvoříme weby s radostí',

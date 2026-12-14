@@ -3,6 +3,7 @@ import type { SxProps, Theme } from '@mui/material/styles'
 import { layout } from '@/theme/layout'
 import { colors } from '@/theme/theme'
 
+
 interface CardImageProps {
   src: string | null
   alt: string
@@ -16,6 +17,19 @@ interface CardImageProps {
 
 // Obrázek karty s pevným poměrem stran (obrázky z API nemají rozměry)
 export default function CardImage({ src, alt, mobileRatio, placeholder, radius = layout.cardRadius, sx }: CardImageProps) {
+  const renderImg = (imgSrc: string) => (
+    <Box
+      component="img"
+      src={imgSrc}
+      alt={alt}
+      width={398}
+      height={265}
+      loading="lazy"
+      decoding="async"
+      className="card-image"
+      sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease, filter 0.2s ease-out' }}
+    />
+  )
   return (
     <Box
       sx={{
@@ -31,17 +45,7 @@ export default function CardImage({ src, alt, mobileRatio, placeholder, radius =
       }}
     >
       {src ? (
-        <Box
-          component="img"
-          src={src}
-          alt={alt}
-          width={398}
-          height={265}
-          loading="lazy"
-          decoding="async"
-          className="card-image"
-          sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease, filter 0.2s ease-out' }}
-        />
+        renderImg(src)
       ) : (
         placeholder && (
           <Box sx={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', p: '16px', textAlign: 'center', fontSize: '14px' }}>

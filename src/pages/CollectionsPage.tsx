@@ -134,6 +134,7 @@ export default function CollectionsPage() {
           <>
             <ResponsiveImage
               src={collectionsHero}
+              photo="collectionsHero"
               mobileSrc={collectionsHeroMobile}
               alt=""
               width={1920}

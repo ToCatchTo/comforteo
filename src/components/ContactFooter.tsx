@@ -31,6 +31,7 @@ export default function ContactFooter() {
       >
         <ResponsiveImage
           src={contactFooter}
+          photo="contactFooter"
           mobileSrc={contactFooterMobile}
           alt={contactPage.footerPhotoAlt}
           width={1920}

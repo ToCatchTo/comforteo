@@ -69,6 +69,8 @@ interface PhotoTextSectionProps {
   title: string
   paragraphs: string[]
   photo: string
+  // Klíč výřezu v content.photos
+  photoKey: string
   photoAlt: string
   // Strana fotky na desktopu
   photoSide: 'left' | 'right'
@@ -77,7 +79,7 @@ interface PhotoTextSectionProps {
 }
 
 // Sekce s fotkou přes okraj stránky a textem (na mobilu sbalitelným)
-function PhotoTextSection({ id, title, paragraphs, photo, photoAlt, photoSide, textTop = false }: PhotoTextSectionProps) {
+function PhotoTextSection({ id, title, paragraphs, photo, photoKey, photoAlt, photoSide, textTop = false }: PhotoTextSectionProps) {
   const photoLeft = photoSide === 'left'
   const radius = fluid(60, 174)
   return (
@@ -92,6 +94,7 @@ function PhotoTextSection({ id, title, paragraphs, photo, photoAlt, photoSide, t
     >
       <ResponsiveImage
         src={photo}
+        photo={photoKey}
         alt={photoAlt}
         width={1400}
         height={1097}
@@ -176,6 +179,7 @@ export default function AboutPage() {
           title={about.story.title}
           paragraphs={about.story.text}
           photo={aboutStory}
+          photoKey="aboutStory"
           photoAlt={about.story.photoAlt}
           photoSide="right"
           textTop
@@ -185,6 +189,7 @@ export default function AboutPage() {
           title={about.production.title}
           paragraphs={about.production.text}
           photo={aboutProduction}
+          photoKey="aboutProduction"
           photoAlt={about.production.photoAlt}
           photoSide="left"
         />
