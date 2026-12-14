@@ -273,6 +273,18 @@ const content = {
     ],
   },
 
+  // Výřez fotek s object-fit: cover (CSS object-position, např. 'center top' nebo '30% 70%'),
+  // positionMobile pro mobilní výřez do 600 px; výchozí 'center'. Ladí se v dev režimu tažením fotky (PhotoPositionEditor)
+  photos: {
+    homeHero: { position: 'center', positionMobile: 'center' },
+    benefits: { position: 'center' },
+    collectionsHero: { position: 'center', positionMobile: 'center' },
+    aboutStory: { position: 'center' },
+    aboutProduction: { position: 'center' },
+    cta: { position: 'center', positionMobile: 'center' },
+    contactFooter: { position: 'center', positionMobile: 'center' },
+  } as Record<string, { position: string; positionMobile?: string }>,
+
   matfix: {
     // Rok se doplní dynamicky
     madeBy: 'tvoříme weby s radostí',

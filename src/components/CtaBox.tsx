@@ -81,6 +81,7 @@ export default function CtaBox({ top = [80, 167] }: { top?: [number, number] }) 
       >
         <ResponsiveImage
           src={ctaPhoto}
+          photo="cta"
           mobileSrc={ctaPhotoMobile}
           alt={cta.photoAlt}
           width={967}

@@ -41,6 +41,7 @@ function HomeHero() {
     >
       <ResponsiveImage
         src={homeHero}
+        photo="homeHero"
         mobileSrc={homeHeroMobile}
         alt=""
         width={1920}
@@ -187,6 +188,7 @@ function Benefits() {
       </Box>
       <ResponsiveImage
         src={benefitsPhoto}
+        photo="benefits"
         imgRef={zoomRef}
         alt={home.benefitsPhotoAlt}
         width={1007}
