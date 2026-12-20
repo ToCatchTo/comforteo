@@ -7,8 +7,9 @@ import { colors } from '@/theme/theme'
 interface CardImageProps {
   src: string | null
   alt: string
-  // Poměr stran na mobilu (desktop 398 × 265)
+  // Poměr stran na mobilu a od 600 px (výchozí karty 398 × 265)
   mobileRatio: string
+  ratio?: string
   placeholder?: string
   // Zaoblení rohů (výchozí karty kolekcí; reference mají v návrhu 43 px i na mobilu)
   radius?: string | Record<string, string>
@@ -16,7 +17,7 @@ interface CardImageProps {
 }
 
 // Obrázek karty s pevným poměrem stran (obrázky z API nemají rozměry)
-export default function CardImage({ src, alt, mobileRatio, placeholder, radius = layout.cardRadius, sx }: CardImageProps) {
+export default function CardImage({ src, alt, mobileRatio, ratio = '398 / 265', placeholder, radius = layout.cardRadius, sx }: CardImageProps) {
   const renderImg = (imgSrc: string) => (
     <Box
       component="img"
@@ -35,7 +36,7 @@ export default function CardImage({ src, alt, mobileRatio, placeholder, radius =
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        aspectRatio: { xs: mobileRatio, sm: '398 / 265' },
+        aspectRatio: { xs: mobileRatio, sm: ratio },
         borderRadius: radius,
         bgcolor: colors.grey,
         boxShadow: `0 3px 6px ${colors.shadow}`,
