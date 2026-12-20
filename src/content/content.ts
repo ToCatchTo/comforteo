@@ -23,8 +23,8 @@ export type Interest = keyof typeof interests
 const contactWith = (interest: Interest) => `${paths.contact}?zajem=${interest}`
 
 const contact = {
-  phone: '+420 111 222 333',
-  phoneHref: 'tel:+420111222333',
+  phone: '+420 774 844 936',
+  phoneHref: 'tel:+420774844936',
   email: 'info@comforteo.cz',
   emailHref: 'mailto:info@comforteo.cz',
   phoneLabel: 'Telefon',
@@ -91,7 +91,7 @@ const content = {
   home: {
     title: 'Pohodlí pro hosty.\nJistota pro provoz.',
     perex:
-      'Comforteo je prémiová evropská značka hotelového vybavení\na pohodlí, na které hosté rádi vzpomínají ve svých recenzích.\nMajitelům, provozním, architektům i developerům jsme v Česku\nk dispozici osobně, od prvního vzorku po předání pokojů.',
+      'Comforteo nabízí kompletní řešení pro hotely, apartmány a penziony. Letité zkušenosti s výrobou postelí, matrací a čalouněného nábytku spojujeme s individuálním přístupem ke každému projektu. Naše výrobky pomáhají tvořit sladěný a funkční interiér a tím poskytují hostům pohodlí na nejvyšší úrovni.',
     heroAlt: 'Hotelový pokoj s postelí Comforteo',
     collectionsHeading: 'Naše kolekce',
     benefitsHeading: 'Proč Comforteo',

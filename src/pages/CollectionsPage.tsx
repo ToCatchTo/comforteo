@@ -58,12 +58,10 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
         mt: index === 0 ? { xs: '64px', md: fluid(64, 114) } : { xs: '64px', md: fluid(64, 134) },
         scrollMarginTop: layout.anchorOffset,
         [TWO_COLUMNS]: {
-          gridTemplateColumns: 'minmax(0, 749px) minmax(0, 398px)',
+          gridTemplateColumns: 'minmax(0, 749px) minmax(0, 550px)',
           gridTemplateAreas: '"title media" "text media"',
           gridTemplateRows: 'auto 1fr',
-          // Mezera mezi sloupci aspoň o 24 px větší než přesah tlačítka „Prohlédnout kolekci“ přes levý okraj obrázku,
-          // aby tlačítko nikdy nepřekrylo text (na 1920 px zůstává rozvržení podle návrhu díky space-between)
-          columnGap: `calc(${fluid(100, 138)} + 24px)`,
+          columnGap: fluid(48, 59),
         },
       }}
     >
@@ -81,11 +79,19 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
           gridArea: 'media',
           position: 'relative',
           mt: { xs: '16px', md: fluid(16, 24) },
-          mb: '31px',
-          [TWO_COLUMNS]: { alignSelf: 'start', mb: 0 },
+          // Místo pro spodní polovinu tlačítka, které přesahuje pod obrázek
+          mb: `calc(${layout.button.height} / 2)`,
+          // Dva sloupce (návrh 1920 px: obrázek 550 × 367 zarovnaný nahoru s nadpisem, posunutý o 76 px doprava do okraje)
+          [TWO_COLUMNS]: { alignSelf: 'start', mt: 0, left: 'max(0px, (100vw - 1440px) * 76 / 480)' },
         }}
       >
-        <CardImage src={collection.image} alt={collection.title} mobileRatio="322 / 130" placeholder={collections.imagePlaceholder} />
+        <CardImage
+          src={collection.image}
+          alt={collection.title}
+          mobileRatio="322 / 130"
+          ratio="550 / 367"
+          placeholder={collections.imagePlaceholder}
+        />
         {collection.pdf && (
           <PillButton
             label={collections.viewCollection}
@@ -95,13 +101,12 @@ function CollectionSection({ collection, index }: { collection: Collection; inde
             variant="dark"
             sx={{
               position: 'absolute',
-              // Pod sebou: přes spodní okraj obrázku uprostřed; dva sloupce: přes levý okraj obrázku
+              // Uprostřed na spodní hraně obrázku, napůl přesahuje dolů (mobil i desktop)
               left: '50%',
-              bottom: '-31px',
-              transform: 'translateX(-50%)',
+              bottom: 0,
+              transform: 'translate(-50%, 50%)',
               whiteSpace: 'nowrap',
               pl: fluid(16, 40),
-              [TWO_COLUMNS]: { left: `calc(-1 * ${fluid(100, 138)})`, top: '50%', bottom: 'auto', transform: 'translateY(-50%)' },
             }}
           />
         )}

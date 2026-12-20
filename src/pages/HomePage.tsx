@@ -12,6 +12,7 @@ import ResponsiveImage from '@/components/ResponsiveImage'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import Seo from '@/components/Seo'
 import content from '@/content/content'
+import { nbsp } from '@/utils/typography'
 import { useFetch } from '@/hooks/useFetch'
 import { useScrollZoom } from '@/hooks/useScrollZoom'
 import benefitsPhoto from '@/assets/images/benefits_photo.webp'
@@ -83,7 +84,7 @@ function HomeHero() {
             component="p"
             sx={{ ...text.heroText, fontWeight: 300, ...desktopLineBreaks, m: 0, mt: { xs: '27px', md: fluid(27, 24) }, ...fadeUp(0.25) }}
           >
-            {home.perex}
+            {nbsp(home.perex)}
           </Box>
         </Box>
       </Box>
