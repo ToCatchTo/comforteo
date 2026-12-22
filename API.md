@@ -185,6 +185,7 @@ await fetch(`${API_URL}/api/inquiries`, {
   (i po chybě `422`).
 - Neprošlá reCAPTCHA vrací `422` s chybou u pole `recaptchaToken`. Zobraz ji u tlačítka, pole formuláře nech vyplněná.
 - Chybějící povinný souhlas nebo neznámý kód vrací `422` s chybou u pole `consents`.
+- Přechodně se ještě přijímá starší `consent: true` (= jen povinné souhlasy). Marketingový souhlas jde poslat jen přes `consents`.
 - Kdo zaškrtne marketingový souhlas, dostane v potvrzovacím e-mailu odkaz na odhlášení (stránka v adminu, web nic neřeší).
 - Po úspěchu přesměruj na stránku Odesláno (v XD `Desktop_odeslano`).
 - Lokálně proti adminu na `comforteo.localhost` se reCAPTCHA neověřuje.
