@@ -1,5 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Box } from '@mui/material'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '@/api/client'
 import { sendInquiry } from '@/api/endpoints'
@@ -29,6 +30,87 @@ function initialMessage(interest: string | null) {
   return interest && interest in interests ? `${interests[interest as Interest]} ` : ''
 }
 
+// Odkaz z popisku souhlasu: otevře se v novém panelu, aby se neztratil rozepsaný formulář
+function NewTabLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Box component={RouterLink} to={to} target="_blank" rel="noopener" sx={inlineLink}>
+      {children}
+      <Box component="span" sx={visuallyHidden}>
+        {content.form.newTab}
+      </Box>
+    </Box>
+  )
+}
+
+interface ConsentCheckboxProps {
+  name: 'consent' | 'marketingConsent'
+  checked: boolean
+  onChange: (checked: boolean) => void
+  required?: boolean
+  error?: string
+  children: ReactNode
+  // Úprava zalomení a odsazení textu
+  textSx?: SxProps<Theme>
+  sx?: SxProps<Theme>
+}
+
+// Zaškrtávací políčko souhlasu: kulaté podle návrhu, nativní input (klávesnice, čtečky)
+function ConsentCheckbox({ name, checked, onChange, required = false, error, children, textSx, sx }: ConsentCheckboxProps) {
+  const id = `field-${name}`
+  const errorId = `${id}-error`
+  return (
+    <Box sx={sx}>
+      <Box component="label" htmlFor={id} sx={{ ...text.consent, display: 'flex', alignItems: 'flex-start', gap: '11px', cursor: 'pointer' }}>
+        <Box
+          component="input"
+          type="checkbox"
+          id={id}
+          name={name}
+          checked={checked}
+          onChange={(event) => onChange((event.target as HTMLInputElement).checked)}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          sx={{
+            appearance: 'none',
+            flexShrink: 0,
+            width: '26px',
+            height: '26px',
+            m: 0,
+            mt: { xs: '4px', md: '-3px' },
+            border: `1px solid ${error ? colors.error : colors.blue}`,
+            borderRadius: '50%',
+            bgcolor: colors.grey,
+            cursor: 'pointer',
+            display: 'grid',
+            placeContent: 'center',
+            // Dotykový cíl 44 × 44 px kolem 26px kroužku
+            position: 'relative',
+            '&::after': { content: '""', position: 'absolute', inset: '-9px' },
+            '&::before': {
+              content: '""',
+              width: '12px',
+              height: '7px',
+              border: `2px solid ${colors.white}`,
+              borderTop: 0,
+              borderRight: 0,
+              transform: 'translateY(-2px) rotate(-45deg)',
+              opacity: 0,
+            },
+            '&:checked': { bgcolor: colors.blue, borderColor: colors.blue },
+            '&:checked::before': { opacity: 1 },
+            '&:focus-visible': { outline: `3px solid ${colors.blue}`, outlineOffset: '3px' },
+          }}
+        />
+        <Box component="span" sx={textSx}>
+          {children}
+        </Box>
+      </Box>
+      <FieldError id={errorId} message={error} />
+    </Box>
+  )
+}
+
 // Kontaktní formulář poptávky (POST /api/inquiries, reCAPTCHA v3, honeypot)
 export default function InquiryForm() {
   const { form, paths, contact } = content
@@ -45,6 +127,7 @@ export default function InquiryForm() {
     phone: '',
     message: initialMessage(searchParams.get('zajem')),
     consent: false,
+    marketingConsent: false,
   }))
   const [website, setWebsite] = useState('')
   const [errors, setErrors] = useState<InquiryErrors>({})
@@ -194,59 +277,35 @@ export default function InquiryForm() {
         sx={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', opacity: 0 }}
       />
 
-      {/* Souhlas se zpracováním osobních údajů */}
+      {/* Souhlasy: povinný se zpracováním osobních údajů (podle návrhu), nepovinný s obchodními sděleními */}
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '10px', md: '20px' } }}>
         <Box>
-          <Box component="label" htmlFor="field-consent" sx={{ ...text.consent, display: 'flex', alignItems: 'flex-start', gap: '11px', cursor: 'pointer' }}>
-            <Box
-              component="input"
-              type="checkbox"
-              id="field-consent"
-              name="consent"
-              checked={values.consent}
-              onChange={(event) => setField('consent')((event.target as HTMLInputElement).checked)}
-              required
-              aria-invalid={errors.consent ? true : undefined}
-              aria-describedby={errors.consent ? 'field-consent-error' : undefined}
-              sx={{
-                appearance: 'none',
-                flexShrink: 0,
-                width: '26px',
-                height: '26px',
-                m: 0,
-                mt: { xs: '4px', md: '-3px' },
-                border: `1px solid ${errors.consent ? colors.error : colors.blue}`,
-                borderRadius: '50%',
-                bgcolor: colors.grey,
-                cursor: 'pointer',
-                display: 'grid',
-                placeContent: 'center',
-                '&::before': {
-                  content: '""',
-                  width: '12px',
-                  height: '7px',
-                  border: `2px solid ${colors.white}`,
-                  borderTop: 0,
-                  borderRight: 0,
-                  transform: 'translateY(-2px) rotate(-45deg)',
-                  opacity: 0,
-                },
-                '&:checked': { bgcolor: colors.blue, borderColor: colors.blue },
-                '&:checked::before': { opacity: 1 },
-                '&:focus-visible': { outline: `3px solid ${colors.blue}`, outlineOffset: '3px' },
-              }}
-            />
-            {/* Druhý řádek souhlasu odsazený pod „Vaše“ jako v návrhu */}
-            <Box component="span" sx={{ maxWidth: { xs: '274px', md: 'none' }, whiteSpace: { lg: 'pre-line' }, pl: { lg: '10px' }, textIndent: { lg: '-10px' } }}>
-              <span aria-hidden="true">{form.required} </span>
-              {form.consentBefore}
-              <Box component={RouterLink} to={paths.privacy} sx={inlineLink}>
-                {form.consentLink}
-              </Box>
-              {form.consentAfter}
-            </Box>
-          </Box>
-          <FieldError id="field-consent-error" message={errors.consent} />
+          <ConsentCheckbox
+            name="consent"
+            checked={values.consent}
+            onChange={setField('consent')}
+            required
+            error={errors.consent}
+            // Druhý řádek souhlasu odsazený pod „Vaše“ jako v návrhu
+            textSx={{ maxWidth: { xs: '274px', md: 'none' }, whiteSpace: { lg: 'pre-line' }, pl: { lg: '10px' }, textIndent: { lg: '-10px' } }}
+          >
+            <span aria-hidden="true">{form.required} </span>
+            {form.consentBefore}
+            <NewTabLink to={paths.privacy}>{form.consentLink}</NewTabLink>
+            {form.consentAfter}
+          </ConsentCheckbox>
+          <ConsentCheckbox
+            name="marketingConsent"
+            checked={values.marketingConsent}
+            onChange={setField('marketingConsent')}
+            // Text zarovnaný s druhým řádkem povinného souhlasu
+            textSx={{ maxWidth: { xs: '274px', md: 'none' }, pl: { lg: '10px' } }}
+            sx={{ mt: { xs: '17px', md: '21px' } }}
+          >
+            {form.marketingBefore}
+            <NewTabLink to={paths.marketingConsent}>{form.marketingLink}</NewTabLink>
+            {form.marketingAfter}
+          </ConsentCheckbox>
         </Box>
       </Box>
 

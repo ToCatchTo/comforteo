@@ -9,6 +9,8 @@ export interface InquiryValues {
   phone: string
   message: string
   consent: boolean
+  // Nepovinný souhlas se zasíláním obchodních sdělení
+  marketingConsent: boolean
 }
 
 export type InquiryErrors = Partial<Record<InquiryField, string>>

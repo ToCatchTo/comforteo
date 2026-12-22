@@ -12,6 +12,7 @@ const ReferencesPage = lazy(() => import('@/pages/ReferencesPage'))
 const ContactPage = lazy(() => import('@/pages/ContactPage'))
 const SentPage = lazy(() => import('@/pages/SentPage'))
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'))
+const MarketingConsentPage = lazy(() => import('@/pages/MarketingConsentPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
           <Route path={paths.contact} element={<ContactPage />} />
           <Route path={paths.sent} element={<SentPage />} />
           <Route path={paths.privacy} element={<PrivacyPage />} />
+          <Route path={paths.marketingConsent} element={<MarketingConsentPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
