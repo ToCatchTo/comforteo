@@ -1,5 +1,5 @@
 // Náhrada fetch pro vývoj bez tokenu: odpovídá jako admin API
-import { mockCollections, mockReferences } from '@/api/mock/data'
+import { mockCollections, mockConsents, mockReferences } from '@/api/mock/data'
 
 const DELAY_MS = 300
 
@@ -22,6 +22,7 @@ export async function mockFetch(path: string, init: RequestInit = {}): Promise<R
 
   if (method === 'GET' && path === '/collections') return json(mockCollections)
   if (method === 'GET' && path === '/references') return json(mockReferences)
+  if (method === 'GET' && path === '/consents') return json(mockConsents)
   if (method === 'GET' && path === '/ping') return json({ status: 'ok' })
 
   if (method === 'POST' && path === '/inquiries') {
@@ -38,11 +39,14 @@ export async function mockFetch(path: string, init: RequestInit = {}): Promise<R
         422,
       )
     }
-    // Souhlas se zpracováním je povinný, souhlas s obchodními sděleními je boolean
-    if (body.consent !== true || typeof body.marketingConsent !== 'boolean') {
-      const violations: Record<string, string[]> = {}
-      if (body.consent !== true) violations.consent = ['Souhlas je povinný.']
-      if (typeof body.marketingConsent !== 'boolean') violations.marketingConsent = ['Hodnota musí být true nebo false.']
+    // Povinné souhlasy musí být zaškrtnuté a kódy známé; starší consent: true znamená jen povinné souhlasy
+    const codes = Array.isArray(body.consents) ? (body.consents as unknown[]) : null
+    const valid = codes
+      ? codes.every((code) => mockConsents.some((consent) => consent.code === code)) &&
+        mockConsents.every((consent) => !consent.required || codes.includes(consent.code))
+      : body.consent === true
+    if (!valid) {
+      const violations = { consents: ['Potvrďte prosím povinný souhlas.'] }
       return json({ title: 'Validation failed', status: 422, detail: 'Validation failed.', violations }, 422)
     }
     return json({ status: 'ok' }, 201)

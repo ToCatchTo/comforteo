@@ -5,6 +5,7 @@ import type { InquiryPayload } from '@/api/types'
 export const endpoints = {
   collections: '/collections',
   references: '/references',
+  consents: '/consents',
   inquiries: '/inquiries',
 } as const
 

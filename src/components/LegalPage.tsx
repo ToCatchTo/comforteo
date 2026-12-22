@@ -5,7 +5,7 @@ import PageHero from '@/components/PageHero'
 import RichText from '@/components/RichText'
 import Seo from '@/components/Seo'
 import type { LegalBlock, LegalPageContent } from '@/content/content'
-import { SEO, type SeoMeta } from '@/seo'
+import type { SeoMeta } from '@/seo'
 import { layout } from '@/theme/layout'
 import { text, visuallyHidden } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
@@ -115,30 +115,59 @@ function Block({ block }: { block: LegalBlock }) {
   )
 }
 
-// Textová stránka (zásady ochrany osobních údajů, souhlas s obchodními sděleními)
-export default function LegalPage({ path, page }: { path: keyof typeof SEO; page: LegalPageContent }) {
-  const meta: SeoMeta = SEO[path]
+// Dokument souhlasu z adminu (HTML z editoru) ve stejném vzhledu jako stálý text
+const documentHtml = {
+  ...text.bodyLarge,
+  '& > :first-of-type': { mt: 0 },
+  '& p, & ul, & ol': { m: 0, mt: '16px' },
+  '& ul, & ol': { pl: '1.2em' },
+  '& li + li': { mt: '8px' },
+  '& h1, & h2, & h3': { ...text.sectionTitle, m: 0, mt: { xs: '40px', md: fluid(40, 64) } },
+  '& strong, & b': { fontWeight: 700 },
+  '& a': { color: 'inherit', textDecoration: 'underline', overflowWrap: 'anywhere' },
+  // Široká tabulka se posouvá uvnitř stránky
+  '& table': { ...text.body, display: 'block', overflowX: 'auto', mt: '20px', borderCollapse: 'collapse' },
+  '& th, & td': { p: '14px 16px', textAlign: 'left', verticalAlign: 'top', borderBottom: `1px solid ${colors.grey}` },
+}
+
+interface LegalPageProps {
+  path: string
+  meta: SeoMeta
+  page: LegalPageContent
+  // Text z adminu, má přednost před stálým textem
+  html?: string | null
+  noindex?: boolean
+}
+
+// Textová stránka (zásady ochrany osobních údajů, souhlas s obchodními sděleními, dokumenty souhlasů)
+export default function LegalPage({ path, meta, page, html, noindex }: LegalPageProps) {
   return (
     <Layout header="light" footer={<Footer sx={{ mt: { xs: '80px', md: fluid(80, 160) } }} />}>
-      <Seo path={path} title={meta.title} description={meta.description} />
+      <Seo path={path} title={meta.title} description={meta.description} noindex={noindex} />
       <PageHero breadcrumb={page.title} title={page.title} />
       <Box sx={{ px: layout.contentGutter, maxWidth: '1000px', boxSizing: 'content-box', color: colors.blue }}>
-        {/* Odstup od nadpisu stejný jako perex na ostatních podstránkách */}
-        <Box sx={{ mt: { xs: '28px', md: fluid(28, 30) }, '& > :first-of-type': { mt: 0 } }}>
-          {page.intro.map((block, index) => (
-            <Block key={index} block={block} />
-          ))}
-        </Box>
-        {page.sections.map((section) => (
-          <Box component="section" key={section.heading} sx={{ mt: { xs: '40px', md: fluid(40, 64) } }}>
-            <Box component="h2" sx={{ ...text.sectionTitle, m: 0 }}>
-              {section.heading}
+        {html ? (
+          <Box sx={{ ...documentHtml, mt: { xs: '28px', md: fluid(28, 30) } }} dangerouslySetInnerHTML={{ __html: html }} />
+        ) : (
+          <>
+            {/* Odstup od nadpisu stejný jako perex na ostatních podstránkách */}
+            <Box sx={{ mt: { xs: '28px', md: fluid(28, 30) }, '& > :first-of-type': { mt: 0 } }}>
+              {page.intro.map((block, index) => (
+                <Block key={index} block={block} />
+              ))}
             </Box>
-            {section.blocks.map((block, index) => (
-              <Block key={index} block={block} />
+            {page.sections.map((section) => (
+              <Box component="section" key={section.heading} sx={{ mt: { xs: '40px', md: fluid(40, 64) } }}>
+                <Box component="h2" sx={{ ...text.sectionTitle, m: 0 }}>
+                  {section.heading}
+                </Box>
+                {section.blocks.map((block, index) => (
+                  <Block key={index} block={block} />
+                ))}
+              </Box>
             ))}
-          </Box>
-        ))}
+          </>
+        )}
       </Box>
     </Layout>
   )

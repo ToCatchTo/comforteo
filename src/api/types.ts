@@ -22,20 +22,32 @@ export interface Reference {
   photo: string
 }
 
-export interface InquiryPayload {
+// Souhlas pod formulářem (GET /api/consents), texty spravuje klient v adminu
+export interface Consent {
+  code: string
+  // Text u políčka (prostý text)
+  label: string
+  required: boolean
+  // Dokument k souhlasu: HTML text, nebo soubor (PDF), případně žádný
+  documentTitle: string | null
+  documentHtml: string | null
+  documentUrl: string | null
+  version: number
+}
+
+interface InquiryBase {
   name: string
   project: string
   email: string
   phone: string
   message: string
-  // Povinný souhlas se zpracováním osobních údajů (vždy true)
-  consent: boolean
-  // Nepovinný souhlas se zasíláním obchodních sdělení (true / false); backend zatím nepřijímá, viz DOC.md
-  marketingConsent: boolean
   recaptchaToken: string
   // Honeypot, musí zůstat prázdný
   website: string
 }
+
+// Souhlasy: kódy zaškrtnutých z GET /api/consents, nebo přechodný starší tvar (jen povinné souhlasy)
+export type InquiryPayload = InquiryBase & ({ consents: string[] } | { consent: true })
 
 // Chyba API ve tvaru {"title", "status", "detail", "violations"}
 export interface ApiProblem {

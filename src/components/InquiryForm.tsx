@@ -3,11 +3,13 @@ import { Box } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '@/api/client'
-import { sendInquiry } from '@/api/endpoints'
+import { endpoints, sendInquiry } from '@/api/endpoints'
+import type { Consent } from '@/api/types'
 import FieldError from '@/components/FieldError'
 import FormField from '@/components/FormField'
 import PillButton from '@/components/PillButton'
 import content, { type Interest } from '@/content/content'
+import { useFetch } from '@/hooks/useFetch'
 import { useRecaptcha } from '@/hooks/useRecaptcha'
 import { hoverUnderline } from '@/theme/interactions'
 import { inlineLink, text, visuallyHidden } from '@/theme/textStyles'
@@ -22,7 +24,7 @@ import {
 } from '@/utils/validateInquiry'
 
 // Pořadí polí pro přesun focusu na první chybu
-const FIELD_ORDER: InquiryField[] = ['name', 'project', 'email', 'phone', 'message', 'consent']
+const FIELD_ORDER: InquiryField[] = ['name', 'project', 'email', 'phone', 'message', 'consents']
 
 // Úvodní věta zprávy podle tlačítka, ze kterého návštěvník přišel (?zajem=…)
 function initialMessage(interest: string | null) {
@@ -30,20 +32,75 @@ function initialMessage(interest: string | null) {
   return interest && interest in interests ? `${interests[interest as Interest]} ` : ''
 }
 
+// Souhlas, když se seznam z API nenačte (nebo ho backend ještě nemá): jen povinný, posílá se jako consent: true
+const FALLBACK_CONSENTS: Consent[] = [
+  {
+    code: 'gdpr',
+    label: content.form.consentFallbackLabel,
+    required: true,
+    documentTitle: null,
+    documentHtml: null,
+    documentUrl: null,
+    version: 0,
+  },
+]
+
+const consentInputId = (code: string) => `field-consent-${code}`
+
+// Adresa dokumentu: soubor z adminu, stránka webu, nebo text z adminu na obecné stránce
+function documentHref({ code, documentUrl, documentHtml }: Consent) {
+  if (documentUrl) return documentUrl
+  const { form } = content
+  return form.consentDetails[code]?.path ?? (documentHtml ? `${form.consentDocumentPath}/${encodeURIComponent(code)}` : null)
+}
+
 // Odkaz z popisku souhlasu: otevře se v novém panelu, aby se neztratil rozepsaný formulář
 function NewTabLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <Box component={RouterLink} to={to} target="_blank" rel="noopener" sx={inlineLink}>
+  const body = (
+    <>
       {children}
       <Box component="span" sx={visuallyHidden}>
         {content.form.newTab}
       </Box>
+    </>
+  )
+  // Soubor z adminu má celou adresu, stránky webu jdou přes router
+  return to.startsWith('/') ? (
+    <Box component={RouterLink} to={to} target="_blank" rel="noopener" sx={inlineLink}>
+      {body}
+    </Box>
+  ) : (
+    <Box component="a" href={to} target="_blank" rel="noopener" sx={inlineLink}>
+      {body}
     </Box>
   )
 }
 
+// Popisek z adminu s odkazem na dokument: na slovech podle návrhu, jinak za popiskem
+function ConsentLabel({ consent }: { consent: Consent }) {
+  const { label, documentTitle } = consent
+  const href = documentHref(consent)
+  if (!href) return label
+  const linkText = content.form.consentDetails[consent.code]?.linkText
+  const index = linkText ? label.indexOf(linkText) : -1
+  if (!linkText || index < 0) {
+    return (
+      <>
+        {label} <NewTabLink to={href}>{documentTitle || content.form.consentDocument}</NewTabLink>
+      </>
+    )
+  }
+  return (
+    <>
+      {label.slice(0, index)}
+      <NewTabLink to={href}>{linkText}</NewTabLink>
+      {label.slice(index + linkText.length)}
+    </>
+  )
+}
+
 interface ConsentCheckboxProps {
-  name: 'consent' | 'marketingConsent'
+  code: string
   checked: boolean
   onChange: (checked: boolean) => void
   required?: boolean
@@ -55,8 +112,8 @@ interface ConsentCheckboxProps {
 }
 
 // Zaškrtávací políčko souhlasu: kulaté podle návrhu, nativní input (klávesnice, čtečky)
-function ConsentCheckbox({ name, checked, onChange, required = false, error, children, textSx, sx }: ConsentCheckboxProps) {
-  const id = `field-${name}`
+function ConsentCheckbox({ code, checked, onChange, required = false, error, children, textSx, sx }: ConsentCheckboxProps) {
+  const id = consentInputId(code)
   const errorId = `${id}-error`
   return (
     <Box sx={sx}>
@@ -65,7 +122,8 @@ function ConsentCheckbox({ name, checked, onChange, required = false, error, chi
           component="input"
           type="checkbox"
           id={id}
-          name={name}
+          name="consents"
+          value={code}
           checked={checked}
           onChange={(event) => onChange((event.target as HTMLInputElement).checked)}
           required={required}
@@ -126,8 +184,7 @@ export default function InquiryForm() {
     email: '',
     phone: '',
     message: initialMessage(searchParams.get('zajem')),
-    consent: false,
-    marketingConsent: false,
+    consents: [],
   }))
   const [website, setWebsite] = useState('')
   const [errors, setErrors] = useState<InquiryErrors>({})
@@ -135,16 +192,31 @@ export default function InquiryForm() {
   const [rateLimitDetail, setRateLimitDetail] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
 
-  const setField = (field: keyof InquiryValues) => (value: string | boolean) => {
+  // Souhlasy z adminu; než se načtou a při chybě jen povinný souhlas
+  const { data: loadedConsents } = useFetch<Consent[]>(endpoints.consents)
+  const consents = loadedConsents ?? FALLBACK_CONSENTS
+  const requiredConsents = consents.filter((consent) => consent.required).map((consent) => consent.code)
+  const missingConsents = requiredConsents.filter((code) => !values.consents.includes(code))
+
+  const toggleConsent = (code: string) => (checked: boolean) => {
+    const next = values.consents.filter((item) => item !== code)
+    if (checked) next.push(code)
+    setValues((prev) => ({ ...prev, consents: next }))
+    // Chyba zmizí, až jsou zaškrtnuté všechny povinné
+    if (errors.consents && requiredConsents.every((item) => next.includes(item))) setErrors((prev) => ({ ...prev, consents: undefined }))
+  }
+
+  const setField = (field: Exclude<InquiryField, 'consents'>) => (value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }))
     // Chyba pole zmizí při opravě
-    if (errors[field as InquiryField]) setErrors((prev) => ({ ...prev, [field]: undefined }))
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }))
   }
 
   // Focus na první chybné pole
   const focusFirstError = (fieldErrors: InquiryErrors) => {
     const first = FIELD_ORDER.find((field) => fieldErrors[field])
-    if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
+    const selector = first === 'consents' && missingConsents.length > 0 ? `[name="consents"][value="${missingConsents[0]}"]` : `[name="${first}"]`
+    if (first) formRef.current?.querySelector<HTMLElement>(selector)?.focus()
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -152,7 +224,7 @@ export default function InquiryForm() {
     if (sending) return
     setSubmitError(null)
 
-    const fieldErrors = validateInquiry(values)
+    const fieldErrors = validateInquiry(values, requiredConsents)
     setErrors(fieldErrors)
     if (Object.keys(fieldErrors).length > 0) {
       focusFirstError(fieldErrors)
@@ -170,7 +242,18 @@ export default function InquiryForm() {
     }
 
     try {
-      await sendInquiry({ ...values, name: values.name.trim(), email: values.email.trim(), recaptchaToken, website })
+      const { consents: checked, ...fieldValues } = values
+      await sendInquiry({
+        ...fieldValues,
+        name: values.name.trim(),
+        email: values.email.trim(),
+        // Bez seznamu z API přechodný starší tvar (API.md), jinak kódy zaškrtnutých souhlasů
+        ...(loadedConsents
+          ? { consents: loadedConsents.map((consent) => consent.code).filter((code) => checked.includes(code)) }
+          : { consent: true as const }),
+        recaptchaToken,
+        website,
+      })
       window.umami?.track('formular-odeslan')
       navigate(paths.sent, { state: { sent: true } })
     } catch (error) {
@@ -277,35 +360,37 @@ export default function InquiryForm() {
         sx={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', opacity: 0 }}
       />
 
-      {/* Souhlasy: povinný se zpracováním osobních údajů (podle návrhu), nepovinný s obchodními sděleními */}
+      {/* Souhlasy z adminu, vzhled podle návrhu */}
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '10px', md: '20px' } }}>
         <Box>
-          <ConsentCheckbox
-            name="consent"
-            checked={values.consent}
-            onChange={setField('consent')}
-            required
-            error={errors.consent}
-            // Druhý řádek souhlasu odsazený pod „Vaše“ jako v návrhu
-            textSx={{ maxWidth: { xs: '274px', md: 'none' }, whiteSpace: { lg: 'pre-line' }, pl: { lg: '10px' }, textIndent: { lg: '-10px' } }}
-          >
-            <span aria-hidden="true">{form.required} </span>
-            {form.consentBefore}
-            <NewTabLink to={paths.privacy}>{form.consentLink}</NewTabLink>
-            {form.consentAfter}
-          </ConsentCheckbox>
-          <ConsentCheckbox
-            name="marketingConsent"
-            checked={values.marketingConsent}
-            onChange={setField('marketingConsent')}
-            // Text zarovnaný s druhým řádkem povinného souhlasu
-            textSx={{ maxWidth: { xs: '274px', md: 'none' }, pl: { lg: '10px' } }}
-            sx={{ mt: { xs: '17px', md: '21px' } }}
-          >
-            {form.marketingBefore}
-            <NewTabLink to={paths.marketingConsent}>{form.marketingLink}</NewTabLink>
-            {form.marketingAfter}
-          </ConsentCheckbox>
+          {consents.map((consent, index) => {
+            const { code, required } = consent
+            const requiredMessage = code === 'gdpr' ? form.errors.consentRequired : form.errors.consentRequiredOther
+            return (
+              <ConsentCheckbox
+                key={code}
+                code={code}
+                checked={values.consents.includes(code)}
+                onChange={toggleConsent(code)}
+                required={required}
+                error={errors.consents && missingConsents.includes(code) ? requiredMessage : undefined}
+                // Další řádky odsazené pod text za hvězdičkou jako v návrhu
+                textSx={{
+                  maxWidth: { xs: '274px', md: 'none' },
+                  whiteSpace: { lg: 'pre-line' },
+                  pl: { lg: '10px' },
+                  textIndent: { lg: required ? '-10px' : 0 },
+                }}
+                sx={index > 0 ? { mt: { xs: '17px', md: '21px' } } : undefined}
+              >
+                {required && <span aria-hidden="true">{form.required} </span>}
+                {form.consentDetails[code]?.intro}
+                <ConsentLabel consent={consent} />
+              </ConsentCheckbox>
+            )
+          })}
+          {/* Chyba souhlasů z API, která nepatří k nezaškrtnutému políčku */}
+          <FieldError id="field-consents-error" message={missingConsents.length === 0 ? errors.consents : undefined} />
         </Box>
       </Box>
 

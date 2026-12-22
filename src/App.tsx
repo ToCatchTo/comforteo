@@ -13,6 +13,7 @@ const ContactPage = lazy(() => import('@/pages/ContactPage'))
 const SentPage = lazy(() => import('@/pages/SentPage'))
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'))
 const MarketingConsentPage = lazy(() => import('@/pages/MarketingConsentPage'))
+const ConsentDocumentPage = lazy(() => import('@/pages/ConsentDocumentPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
           <Route path={paths.sent} element={<SentPage />} />
           <Route path={paths.privacy} element={<PrivacyPage />} />
           <Route path={paths.marketingConsent} element={<MarketingConsentPage />} />
+          <Route path={`${content.form.consentDocumentPath}/:code`} element={<ConsentDocumentPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

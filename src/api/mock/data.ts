@@ -1,5 +1,5 @@
 // Zkušební data ve tvaru admin API (texty z návrhu), do napojení na admin
-import type { Collection, Reference } from '@/api/types'
+import type { Collection, Consent, Reference } from '@/api/types'
 import collectionBeds from '@/api/mock/images/collection_beds.webp'
 import collectionHeadboards from '@/api/mock/images/collection_headboards.webp'
 import collectionMattresses from '@/api/mock/images/collection_mattresses.webp'
@@ -85,4 +85,26 @@ export const mockReferences: Reference[] = [
   { id: 4, name: 'Wellness Resort Krkonošská louka', url: 'https://www.example.com', photo: reference4 },
   { id: 5, name: 'Horský hotel Javorník', url: null, photo: reference5 },
   { id: 6, name: 'Château Belcourt Spa & Conference Hotel', url: null, photo: reference6 },
+]
+
+// Bez textu dokumentu, odkazy tak vedou na stránky webu
+export const mockConsents: Consent[] = [
+  {
+    code: 'gdpr',
+    label: 'Souhlasím se zpracováním osobních údajů.',
+    required: true,
+    documentTitle: 'Zásady ochrany osobních údajů',
+    documentHtml: null,
+    documentUrl: null,
+    version: 1,
+  },
+  {
+    code: 'marketing',
+    label: 'Souhlasím se zasíláním nabídek a akcí Comforteo e-mailem.',
+    required: false,
+    documentTitle: null,
+    documentHtml: null,
+    documentUrl: null,
+    version: 1,
+  },
 ]
