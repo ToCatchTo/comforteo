@@ -4,6 +4,7 @@ import { useFetch } from '@/hooks/useFetch'
 
 // Souhlas z adminu podle kódu (dokument pro textovou stránku)
 export function useConsentDocument(code: string) {
-  const { data, loading } = useFetch<Consent[]>(endpoints.consents)
-  return { consent: data?.find((item) => item.code === code) ?? null, loading }
+  const { data, loading, error } = useFetch<Consent[]>(endpoints.consents)
+  const consent = Array.isArray(data) ? data.find((item) => item.code === code) : undefined
+  return { consent: consent ?? null, loading, error }
 }

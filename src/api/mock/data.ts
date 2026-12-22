@@ -1,5 +1,7 @@
 // Zkušební data ve tvaru admin API (texty z návrhu), do napojení na admin
 import type { Collection, Consent, Reference } from '@/api/types'
+import gdprHtml from '@/api/mock/documents/gdpr.html?raw'
+import marketingHtml from '@/api/mock/documents/marketing.html?raw'
 import collectionBeds from '@/api/mock/images/collection_beds.webp'
 import collectionHeadboards from '@/api/mock/images/collection_headboards.webp'
 import collectionMattresses from '@/api/mock/images/collection_mattresses.webp'
@@ -94,7 +96,7 @@ export const mockConsents: Consent[] = [
     label: 'Souhlasím se zpracováním osobních údajů.',
     required: true,
     documentTitle: 'Zásady ochrany osobních údajů',
-    documentHtml: null,
+    documentHtml: gdprHtml,
     documentUrl: null,
     version: 1,
   },
@@ -102,8 +104,8 @@ export const mockConsents: Consent[] = [
     code: 'marketing',
     label: 'Souhlasím se zasíláním nabídek a akcí Comforteo e-mailem.',
     required: false,
-    documentTitle: null,
-    documentHtml: null,
+    documentTitle: 'Souhlas se zasíláním obchodních sdělení',
+    documentHtml: marketingHtml,
     documentUrl: null,
     version: 1,
   },
