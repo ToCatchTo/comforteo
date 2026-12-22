@@ -1,174 +1,127 @@
-import { Box } from '@mui/material'
+import { useMemo, type MouseEvent } from 'react'
+import { Box, CircularProgress } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
+import type { Consent } from '@/api/types'
 import Footer from '@/components/Footer'
 import Layout from '@/components/Layout'
+import NewTabLink from '@/components/NewTabLink'
 import PageHero from '@/components/PageHero'
-import RichText from '@/components/RichText'
 import Seo from '@/components/Seo'
-import type { LegalBlock, LegalPageContent } from '@/content/content'
+import content from '@/content/content'
 import type { SeoMeta } from '@/seo'
 import { layout } from '@/theme/layout'
-import { text, visuallyHidden } from '@/theme/textStyles'
+import { inlineLink, text, visuallyHidden } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
+import { prepareDocumentHtml } from '@/utils/documentHtml'
 
 // Od této šířky je tabulka tabulkou, pod ní se řádky skládají pod sebe
 const TABLE_BREAKPOINT = 'sm'
+const rowLine = { xs: `1px solid ${colors.grey}`, [TABLE_BREAKPOINT]: 0 }
 
-// Tabulka: na mobilu každý řádek jako blok s popiskem sloupce před buňkou.
-// Role jsou uvedené výslovně, aby čtečky tabulku poznaly i při display: block (Safari jinak sémantiku tabulky zahodí).
-/* oxlint-disable jsx-a11y/prefer-tag-over-role */
-function LegalTable({ block }: { block: Extract<LegalBlock, { type: 'table' }> }) {
-  const { head, rows, caption } = block
-  const stacked = { xs: 'block', [TABLE_BREAKPOINT]: 'table-cell' }
-  const cell = {
-    display: stacked,
+// Vzhled HTML z editoru v adminu
+const documentStyles = {
+  ...text.bodyLarge,
+  '& p, & ul, & ol': { m: 0, mt: '16px' },
+  '& ul, & ol': { pl: '1.2em' },
+  '& li + li': { mt: '8px' },
+  '& li > p': { mt: 0 },
+  '& h1, & h2, & h3': { ...text.sectionTitle, m: 0, mt: { xs: '40px', md: fluid(40, 64) } },
+  '& strong, & b': { fontWeight: 700 },
+  '& a': { ...inlineLink, overflowWrap: 'anywhere' },
+  '& img': { maxWidth: '100%', height: 'auto' },
+  '& figure': { m: 0 },
+  '& [data-sr-only], & caption': visuallyHidden,
+  // Tabulka: na mobilu každý řádek jako blok s názvem sloupce před hodnotou
+  '& table': { ...text.body, display: { xs: 'block', [TABLE_BREAKPOINT]: 'table' }, width: '100%', mt: '20px', borderCollapse: 'collapse' },
+  '& thead': { display: { xs: 'none', [TABLE_BREAKPOINT]: 'table-header-group' } },
+  '& tbody': { display: { xs: 'block', [TABLE_BREAKPOINT]: 'table-row-group' } },
+  '& tr': { display: { xs: 'block', [TABLE_BREAKPOINT]: 'table-row' }, py: { xs: '14px', [TABLE_BREAKPOINT]: 0 }, borderTop: rowLine },
+  '& tr:last-of-type': { borderBottom: rowLine },
+  '& th, & td': {
+    display: { xs: 'block', [TABLE_BREAKPOINT]: 'table-cell' },
     p: { xs: 0, [TABLE_BREAKPOINT]: '14px 16px' },
     textAlign: 'left',
     verticalAlign: 'top',
     borderBottom: { [TABLE_BREAKPOINT]: `1px solid ${colors.grey}` },
-  } as const
-  return (
-    <Box
-      component="table"
-      role="table"
-      sx={{ ...text.body, display: { xs: 'block', [TABLE_BREAKPOINT]: 'table' }, width: '100%', mt: '20px', borderCollapse: 'collapse' }}
-    >
-      <Box component="caption" sx={visuallyHidden}>
-        {caption}
-      </Box>
-      {head && (
-        <Box component="thead" role="rowgroup" sx={{ display: { xs: 'none', [TABLE_BREAKPOINT]: 'table-header-group' } }}>
-          <Box component="tr" role="row">
-            {head.map((label) => (
-              <Box component="th" role="columnheader" scope="col" key={label} sx={{ ...cell, fontWeight: 700, bgcolor: colors.grey }}>
-                {label}
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      )}
-      <Box component="tbody" role="rowgroup" sx={{ display: { xs: 'block', [TABLE_BREAKPOINT]: 'table-row-group' } }}>
-        {rows.map((row) => (
-          <Box
-            component="tr"
-            role="row"
-            key={row[0]}
-            sx={{
-              display: { xs: 'block', [TABLE_BREAKPOINT]: 'table-row' },
-              py: { xs: '14px', [TABLE_BREAKPOINT]: 0 },
-              borderTop: { xs: `1px solid ${colors.grey}`, [TABLE_BREAKPOINT]: 0 },
-              '&:last-of-type': { borderBottom: { xs: `1px solid ${colors.grey}`, [TABLE_BREAKPOINT]: 0 } },
-            }}
-          >
-            {row.map((value, index) => {
-              // Bez záhlaví je první sloupec záhlavím řádku (Správce, IČO, …)
-              if (!head && index === 0) {
-                return (
-                  <Box component="th" role="rowheader" scope="row" key={index} sx={{ ...cell, fontWeight: 700, width: { [TABLE_BREAKPOINT]: '30%' } }}>
-                    {value}
-                  </Box>
-                )
-              }
-              return (
-                <Box
-                  component="td"
-                  role="cell"
-                  key={index}
-                  sx={{ ...cell, mt: { xs: index > 0 ? '8px' : 0, [TABLE_BREAKPOINT]: 0 }, fontWeight: head && index === 0 ? { xs: 700, [TABLE_BREAKPOINT]: 'inherit' } : undefined }}
-                >
-                  {/* Na mobilu název sloupce nad hodnotou (kromě prvního sloupce, ten je nadpisem řádku) */}
-                  {head && index > 0 && (
-                    <Box component="span" aria-hidden="true" sx={{ display: { xs: 'block', [TABLE_BREAKPOINT]: 'none' }, fontWeight: 300 }}>
-                      {head[index]}
-                    </Box>
-                  )}
-                  <RichText text={value} />
-                </Box>
-              )
-            })}
-          </Box>
-        ))}
-      </Box>
-    </Box>
-  )
+  },
+  '& th': { fontWeight: 700 },
+  '& thead th': { bgcolor: colors.grey },
+  '& tbody th': { width: { [TABLE_BREAKPOINT]: '30%' } },
+  // První sloupec je nadpisem řádku, i když je v editoru běžnou buňkou
+  '& td:not(* + *)': { fontWeight: 700 },
+  '& th + td, & td + td': { mt: { xs: '8px', [TABLE_BREAKPOINT]: 0 } },
+  '& [data-cell-label]': { display: { xs: 'block', [TABLE_BREAKPOINT]: 'none' }, fontWeight: 300 },
+  // První prvek bez horní mezery
+  '&& > :not(* + *)': { mt: 0 },
 }
 
-/* oxlint-enable jsx-a11y/prefer-tag-over-role */
+function DocumentHtml({ html }: { html: string }) {
+  const navigate = useNavigate()
+  const safeHtml = useMemo(() => prepareDocumentHtml(html), [html])
 
-function Block({ block }: { block: LegalBlock }) {
-  if (block.type === 'table') return <LegalTable block={block} />
-  if (block.type === 'ul') {
-    return (
-      <Box component="ul" sx={{ ...text.bodyLarge, m: 0, mt: '16px', pl: '1.2em' }}>
-        {block.items.map((item) => (
-          <Box component="li" key={item} sx={{ '& + &': { mt: '8px' } }}>
-            <RichText text={item} />
-          </Box>
-        ))}
-      </Box>
-    )
+  // Odkazy na stránky webu přes router (bez nového načtení); klávesnice vyvolá na odkazu také click
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    const link = (event.target as HTMLElement).closest('a')
+    const href = link?.getAttribute('href')
+    if (!href || !/^\/(?!\/)/.test(href) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    navigate(href)
   }
-  return (
-    <Box component="p" sx={{ ...text.bodyLarge, m: 0, mt: '16px' }}>
-      <RichText text={block.text} />
-    </Box>
-  )
-}
 
-// Dokument souhlasu z adminu (HTML z editoru) ve stejném vzhledu jako stálý text
-const documentHtml = {
-  ...text.bodyLarge,
-  '& > :first-of-type': { mt: 0 },
-  '& p, & ul, & ol': { m: 0, mt: '16px' },
-  '& ul, & ol': { pl: '1.2em' },
-  '& li + li': { mt: '8px' },
-  '& h1, & h2, & h3': { ...text.sectionTitle, m: 0, mt: { xs: '40px', md: fluid(40, 64) } },
-  '& strong, & b': { fontWeight: 700 },
-  '& a': { color: 'inherit', textDecoration: 'underline', overflowWrap: 'anywhere' },
-  // Široká tabulka se posouvá uvnitř stránky
-  '& table': { ...text.body, display: 'block', overflowX: 'auto', mt: '20px', borderCollapse: 'collapse' },
-  '& th, & td': { p: '14px 16px', textAlign: 'left', verticalAlign: 'top', borderBottom: `1px solid ${colors.grey}` },
+  return <Box onClick={handleClick} sx={documentStyles} dangerouslySetInnerHTML={{ __html: safeHtml }} />
 }
 
 interface LegalPageProps {
   path: string
-  meta: SeoMeta
-  page: LegalPageContent
-  // Text z adminu, má přednost před stálým textem
-  html?: string | null
+  consent: Consent | null
+  loading: boolean
+  // Bez uvedení se popis vezme ze souhlasu
+  meta?: SeoMeta
   noindex?: boolean
 }
 
-// Textová stránka (zásady ochrany osobních údajů, souhlas s obchodními sděleními, dokumenty souhlasů)
-export default function LegalPage({ path, meta, page, html, noindex }: LegalPageProps) {
+// Stránka dokumentu souhlasu: nadpis i text jsou z adminu (GET /api/consents)
+export default function LegalPage({ path, consent, loading, meta, noindex = false }: LegalPageProps) {
+  const { legal, form } = content
+  const { documentHtml, documentUrl, documentTitle, label } = consent ?? {}
+  const failed = !loading && !documentHtml && !documentUrl
+  const title = failed ? legal.error : documentTitle || form.consentDocument
+  const seo = meta ?? { title, description: label ?? '' }
   return (
     <Layout header="light" footer={<Footer sx={{ mt: { xs: '80px', md: fluid(80, 160) } }} />}>
-      <Seo path={path} title={meta.title} description={meta.description} noindex={noindex} />
-      <PageHero breadcrumb={page.title} title={page.title} />
-      <Box sx={{ px: layout.contentGutter, maxWidth: '1000px', boxSizing: 'content-box', color: colors.blue }}>
-        {html ? (
-          <Box sx={{ ...documentHtml, mt: { xs: '28px', md: fluid(28, 30) } }} dangerouslySetInnerHTML={{ __html: html }} />
-        ) : (
-          <>
+      {/* Stránka bez dokumentu nepatří do vyhledávačů */}
+      <Seo path={path} title={seo.title} description={seo.description} noindex={noindex || failed} />
+      {loading ? (
+        <Box component="output" sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '80vh', color: colors.blue }}>
+          <CircularProgress size={24} aria-hidden="true" />
+          <Box component="span" sx={visuallyHidden}>
+            {legal.loading}
+          </Box>
+        </Box>
+      ) : (
+        <>
+          <PageHero breadcrumb={title} title={title} />
+          <Box sx={{ px: layout.contentGutter, maxWidth: '1000px', boxSizing: 'content-box', color: colors.blue }}>
             {/* Odstup od nadpisu stejný jako perex na ostatních podstránkách */}
-            <Box sx={{ mt: { xs: '28px', md: fluid(28, 30) }, '& > :first-of-type': { mt: 0 } }}>
-              {page.intro.map((block, index) => (
-                <Block key={index} block={block} />
-              ))}
-            </Box>
-            {page.sections.map((section) => (
-              <Box component="section" key={section.heading} sx={{ mt: { xs: '40px', md: fluid(40, 64) } }}>
-                <Box component="h2" sx={{ ...text.sectionTitle, m: 0 }}>
-                  {section.heading}
+            <Box sx={{ mt: { xs: '28px', md: fluid(28, 30) } }}>
+              {failed && (
+                <Box component="p" role="alert" sx={{ ...text.bodyLarge, m: 0 }}>
+                  {legal.errorHint}
                 </Box>
-                {section.blocks.map((block, index) => (
-                  <Block key={index} block={block} />
-                ))}
-              </Box>
-            ))}
-          </>
-        )}
-      </Box>
+              )}
+              {documentHtml && <DocumentHtml html={documentHtml} />}
+              {!documentHtml && documentUrl && (
+                <Box component="p" sx={{ ...text.bodyLarge, m: 0 }}>
+                  <NewTabLink to={documentUrl}>
+                    {title}
+                  </NewTabLink>
+                </Box>
+              )}
+            </Box>
+          </Box>
+        </>
+      )}
     </Layout>
   )
 }

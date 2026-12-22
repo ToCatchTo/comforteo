@@ -1,18 +1,19 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Box } from '@mui/material'
+import { Box, CircularProgress } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '@/api/client'
 import { endpoints, sendInquiry } from '@/api/endpoints'
-import type { Consent } from '@/api/types'
+import { consentDocumentPath, type Consent } from '@/api/types'
 import FieldError from '@/components/FieldError'
 import FormField from '@/components/FormField'
+import NewTabLink from '@/components/NewTabLink'
 import PillButton from '@/components/PillButton'
 import content, { type Interest } from '@/content/content'
 import { useFetch } from '@/hooks/useFetch'
 import { useRecaptcha } from '@/hooks/useRecaptcha'
 import { hoverUnderline } from '@/theme/interactions'
-import { inlineLink, text, visuallyHidden } from '@/theme/textStyles'
+import { text, visuallyHidden } from '@/theme/textStyles'
 import { colors } from '@/theme/theme'
 import { fluid } from '@/utils/fluid'
 import {
@@ -32,69 +33,18 @@ function initialMessage(interest: string | null) {
   return interest && interest in interests ? `${interests[interest as Interest]} ` : ''
 }
 
-// Souhlas, když se seznam z API nenačte (nebo ho backend ještě nemá): jen povinný, posílá se jako consent: true
-const FALLBACK_CONSENTS: Consent[] = [
-  {
-    code: 'gdpr',
-    label: content.form.consentFallbackLabel,
-    required: true,
-    documentTitle: null,
-    documentHtml: null,
-    documentUrl: null,
-    version: 0,
-  },
-]
-
 const consentInputId = (code: string) => `field-consent-${code}`
 
-// Adresa dokumentu: soubor z adminu, stránka webu, nebo text z adminu na obecné stránce
-function documentHref({ code, documentUrl, documentHtml }: Consent) {
-  if (documentUrl) return documentUrl
-  const { form } = content
-  return form.consentDetails[code]?.path ?? (documentHtml ? `${form.consentDocumentPath}/${encodeURIComponent(code)}` : null)
-}
-
-// Odkaz z popisku souhlasu: otevře se v novém panelu, aby se neztratil rozepsaný formulář
-function NewTabLink({ to, children }: { to: string; children: ReactNode }) {
-  const body = (
-    <>
-      {children}
-      <Box component="span" sx={visuallyHidden}>
-        {content.form.newTab}
-      </Box>
-    </>
-  )
-  // Soubor z adminu má celou adresu, stránky webu jdou přes router
-  return to.startsWith('/') ? (
-    <Box component={RouterLink} to={to} target="_blank" rel="noopener" sx={inlineLink}>
-      {body}
-    </Box>
-  ) : (
-    <Box component="a" href={to} target="_blank" rel="noopener" sx={inlineLink}>
-      {body}
-    </Box>
-  )
-}
-
-// Popisek z adminu s odkazem na dokument: na slovech podle návrhu, jinak za popiskem
+// Popisek z adminu, za ním odkaz na dokument (nový panel, aby se neztratil rozepsaný formulář)
 function ConsentLabel({ consent }: { consent: Consent }) {
-  const { label, documentTitle } = consent
-  const href = documentHref(consent)
-  if (!href) return label
-  const linkText = content.form.consentDetails[consent.code]?.linkText
-  const index = linkText ? label.indexOf(linkText) : -1
-  if (!linkText || index < 0) {
-    return (
-      <>
-        {label} <NewTabLink to={href}>{documentTitle || content.form.consentDocument}</NewTabLink>
-      </>
-    )
-  }
+  const { code, label, documentTitle, documentHtml, documentUrl } = consent
+  if (!documentUrl && !documentHtml) return label
   return (
     <>
-      {label.slice(0, index)}
-      <NewTabLink to={href}>{linkText}</NewTabLink>
-      {label.slice(index + linkText.length)}
+      {label}{' '}
+      <NewTabLink to={documentUrl || consentDocumentPath(code)}>
+        {documentTitle || content.form.consentDocument}
+      </NewTabLink>
     </>
   )
 }
@@ -142,9 +92,9 @@ function ConsentCheckbox({ code, checked, onChange, required = false, error, chi
             cursor: 'pointer',
             display: 'grid',
             placeContent: 'center',
-            // Dotykový cíl 44 × 44 px kolem 26px kroužku
+            // Dotykový cíl 44 × 44 px kolem 26px kroužku (počítá se od vnitřku 1px rámečku)
             position: 'relative',
-            '&::after': { content: '""', position: 'absolute', inset: '-9px' },
+            '&::after': { content: '""', position: 'absolute', inset: '-10px' },
             '&::before': {
               content: '""',
               width: '12px',
@@ -192,9 +142,10 @@ export default function InquiryForm() {
   const [rateLimitDetail, setRateLimitDetail] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
 
-  // Souhlasy z adminu; než se načtou a při chybě jen povinný souhlas
-  const { data: loadedConsents } = useFetch<Consent[]>(endpoints.consents)
-  const consents = loadedConsents ?? FALLBACK_CONSENTS
+  // Souhlasy z adminu; bez nich (načítání, chyba, prázdný seznam) formulář nejde odeslat
+  const { data: loadedConsents, loading: consentsLoading } = useFetch<Consent[]>(endpoints.consents)
+  const consents = Array.isArray(loadedConsents) ? loadedConsents : []
+  const consentsReady = consents.length > 0
   const requiredConsents = consents.filter((consent) => consent.required).map((consent) => consent.code)
   const missingConsents = requiredConsents.filter((code) => !values.consents.includes(code))
 
@@ -221,7 +172,7 @@ export default function InquiryForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (sending) return
+    if (sending || !consentsReady) return
     setSubmitError(null)
 
     const fieldErrors = validateInquiry(values, requiredConsents)
@@ -247,10 +198,7 @@ export default function InquiryForm() {
         ...fieldValues,
         name: values.name.trim(),
         email: values.email.trim(),
-        // Bez seznamu z API přechodný starší tvar (API.md), jinak kódy zaškrtnutých souhlasů
-        ...(loadedConsents
-          ? { consents: loadedConsents.map((consent) => consent.code).filter((code) => checked.includes(code)) }
-          : { consent: true as const }),
+        consents: consents.map((consent) => consent.code).filter((code) => checked.includes(code)),
         recaptchaToken,
         website,
       })
@@ -363,6 +311,23 @@ export default function InquiryForm() {
       {/* Souhlasy z adminu, vzhled podle návrhu */}
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: '10px', md: '20px' } }}>
         <Box>
+          {consentsLoading && (
+            <Box component="output" sx={{ display: 'block', lineHeight: 0 }}>
+              <CircularProgress size={24} aria-hidden="true" />
+              <Box component="span" sx={visuallyHidden}>
+                {form.consentsLoading}
+              </Box>
+            </Box>
+          )}
+          {!consentsLoading && !consentsReady && (
+            <Box role="alert" sx={{ color: colors.error, fontSize: '15px', lineHeight: '22px', fontWeight: 500, textAlign: 'center' }}>
+              {form.errors.consentsLoad}{' '}
+              <Box component="a" href={contact.emailHref} sx={{ ...hoverUnderline, color: 'inherit', fontWeight: 700 }}>
+                {contact.email}
+              </Box>
+              .
+            </Box>
+          )}
           {consents.map((consent, index) => {
             const { code, required } = consent
             const requiredMessage = code === 'gdpr' ? form.errors.consentRequired : form.errors.consentRequiredOther
@@ -384,7 +349,6 @@ export default function InquiryForm() {
                 sx={index > 0 ? { mt: { xs: '17px', md: '21px' } } : undefined}
               >
                 {required && <span aria-hidden="true">{form.required} </span>}
-                {form.consentDetails[code]?.intro}
                 <ConsentLabel consent={consent} />
               </ConsentCheckbox>
             )
@@ -401,7 +365,8 @@ export default function InquiryForm() {
           type="submit"
           variant="dark"
           loading={sending}
-          sx={{ pl: fluid(90, 110), pr: fluid(8, 28) }}
+          disabled={!consentsReady}
+          sx={{ pl: fluid(90, 110), pr: fluid(8, 28), opacity: consentsLoading || consentsReady ? 1 : 0.5 }}
         />
       </Box>
 

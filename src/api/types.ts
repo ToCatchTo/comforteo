@@ -1,3 +1,5 @@
+import content from '@/content/content'
+
 // Datové typy admin API (API.md v repozitáři)
 
 export interface Collection {
@@ -35,19 +37,18 @@ export interface Consent {
   version: number
 }
 
-interface InquiryBase {
+export interface InquiryPayload {
   name: string
   project: string
   email: string
   phone: string
   message: string
+  // Kódy zaškrtnutých souhlasů z GET /api/consents
+  consents: string[]
   recaptchaToken: string
   // Honeypot, musí zůstat prázdný
   website: string
 }
-
-// Souhlasy: kódy zaškrtnutých z GET /api/consents, nebo přechodný starší tvar (jen povinné souhlasy)
-export type InquiryPayload = InquiryBase & ({ consents: string[] } | { consent: true })
 
 // Chyba API ve tvaru {"title", "status", "detail", "violations"}
 export interface ApiProblem {
@@ -61,3 +62,8 @@ export interface ApiProblem {
 export const collectionAnchor = (collection: Collection) => collection.slug || `kolekce-${collection.id}`
 // Krátký název kolekce (karty na úvodu, kotvy)
 export const collectionShortTitle = (collection: Collection) => collection.shortTitle || collection.title
+
+// Stránka webu s textem dokumentu: zásady a obchodní sdělení mají vlastní adresu, ostatní obecnou podle kódu
+const DOCUMENT_PATHS: Record<string, string | undefined> = { gdpr: content.paths.privacy, marketing: content.paths.marketingConsent }
+export const consentDocumentPath = (code: string) =>
+  DOCUMENT_PATHS[code] ?? `${content.form.consentDocumentPath}/${encodeURIComponent(code)}`
