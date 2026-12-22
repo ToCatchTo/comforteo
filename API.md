@@ -132,6 +132,30 @@ Reference (stránka Reference) v pořadí z adminu, jen zveřejněné. Když je 
 ]
 ```
 
+### `GET /api/consents`
+
+Souhlasy pod formulářem, v pořadí z adminu. Texty spravuje klient v adminu, web je jen zobrazí (nic nepsat natvrdo).
+
+```json
+[
+  {
+    "code": "gdpr",
+    "label": "Souhlasím se zpracováním osobních údajů.",
+    "required": true,
+    "documentTitle": "Zásady ochrany osobních údajů",
+    "documentHtml": "<p>…</p>",
+    "documentUrl": null,
+    "version": 1
+  },
+  { "code": "marketing", "label": "Souhlasím se zasíláním nabídek a akcí Comforteo e-mailem.", "required": false,
+    "documentTitle": null, "documentHtml": null, "documentUrl": null, "version": 1 }
+]
+```
+
+- Každý souhlas = jedno zaškrtávátko s `label`. `required: true` musí být zaškrtnuté, jinak formulář neodešli.
+- Dokument (např. zásady ochrany osobních údajů) je buď text `documentHtml` (zobraz třeba v modalu nebo na vlastní stránce),
+  nebo soubor `documentUrl` (odkaz na PDF), případně žádný. Název odkazu je `documentTitle`.
+
 ### `POST /api/inquiries`
 
 Kontaktní formulář („Začněme váš projekt“). Admin poptávku uloží, pošle ji na `info@comforteo.cz`
@@ -144,7 +168,7 @@ a zákazníkovi potvrzení. JSON nebo form-data, odpověď `201 {"status": "ok"}
 | `email` | ano | E-mail |
 | `phone` | ano | Telefon (číslice, mezery, `+`, aspoň 9 znaků) |
 | `message` | ano | Popište nám svůj projekt (max. 5000 znaků) |
-| `consent` | ano, `true` | Souhlas se zpracováním osobních údajů |
+| `consents` | ano | kódy zaškrtnutých souhlasů z `GET /api/consents`, např. `["gdpr", "marketing"]` (form-data: `consents[]`) |
 | `recaptchaToken` | ano | token z reCAPTCHA v3, viz níž |
 | `website` | prázdné | honeypot |
 
@@ -153,13 +177,15 @@ const recaptchaToken = await grecaptcha.execute(import.meta.env.VITE_RECAPTCHA_S
 await fetch(`${API_URL}/api/inquiries`, {
   method: 'POST',
   headers: { 'X-AUTH-TOKEN': API_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' },
-  body: JSON.stringify({ name, project, email, phone, message, consent, recaptchaToken, website }),
+  body: JSON.stringify({ name, project, email, phone, message, consents, recaptchaToken, website }),
 })
 ```
 
 - Akce musí být `inquiry`. **Token platí na jedno odeslání**, nový získej při každém kliknutí na Odeslat
   (i po chybě `422`).
 - Neprošlá reCAPTCHA vrací `422` s chybou u pole `recaptchaToken`. Zobraz ji u tlačítka, pole formuláře nech vyplněná.
+- Chybějící povinný souhlas nebo neznámý kód vrací `422` s chybou u pole `consents`.
+- Kdo zaškrtne marketingový souhlas, dostane v potvrzovacím e-mailu odkaz na odhlášení (stránka v adminu, web nic neřeší).
 - Po úspěchu přesměruj na stránku Odesláno (v XD `Desktop_odeslano`).
 - Lokálně proti adminu na `comforteo.localhost` se reCAPTCHA neověřuje.
 
