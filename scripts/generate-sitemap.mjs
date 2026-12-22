@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const ORIGIN = 'https://comforteo.cz'
 
 // Veřejné routy z App.tsx (bez /odeslano a 404)
-export const STATIC_PATHS = ['/', '/kolekce', '/o-nas', '/reference', '/kontakt', '/zasady-ochrany-osobnich-udaju']
+export const STATIC_PATHS = ['/', '/kolekce', '/o-nas', '/reference', '/kontakt', '/zasady-ochrany-osobnich-udaju', '/souhlas-obchodni-sdeleni']
 
 export function buildSitemap({ origin, paths, today }) {
   const urls = paths

@@ -8,6 +8,7 @@ const paths = {
   contact: '/kontakt',
   sent: '/odeslano',
   privacy: '/zasady-ochrany-osobnich-udaju',
+  marketingConsent: '/souhlas-obchodni-sdeleni',
 } as const
 
 // Zájem z tlačítek výzvy, předvyplní se jako věta do zprávy formuláře
@@ -38,6 +39,23 @@ const representative = {
 }
 
 // Text tlačítka: první část tučně, zbytek běžně
+// Textové stránky (zásady, souhlas): odstavec, odrážky nebo tabulka
+// V textu: [popisek](/cesta | mailto:… | https://…) jako odkaz, **text** tučně
+export type LegalBlock =
+  | { type: 'p'; text: string }
+  | { type: 'ul'; items: string[] }
+  // Bez záhlaví (head) je první sloupec záhlavím řádku
+  | { type: 'table'; caption: string; head?: string[]; rows: string[][] }
+
+export interface LegalPageContent {
+  title: string
+  intro: LegalBlock[]
+  sections: { heading: string; blocks: LegalBlock[] }[]
+}
+
+const EMAIL_LINK = '[info@comforteo.cz](mailto:info@comforteo.cz)'
+const UOOU_LINK = '[www.uoou.gov.cz](https://www.uoou.gov.cz)'
+
 export interface ButtonLabel {
   strong: string
   rest?: string
@@ -191,9 +209,15 @@ const content = {
       },
     },
     required: '*',
-    consentBefore: 'Vaše údaje použijeme jen pro přípravu nabídky.\nSouhlasím se zpracováním ',
-    consentLink: 'osobních údajů',
+    // Povinný souhlas (text podle návrhu), odkaz na zásady v novém panelu
+    consentBefore: 'Vaše údaje použijeme jen pro přípravu nabídky.\nSouhlasím se ',
+    consentLink: 'zpracováním osobních údajů',
     consentAfter: '.',
+    // Nepovinný souhlas s obchodními sděleními, odkaz na podmínky souhlasu v novém panelu
+    marketingBefore: 'Souhlasím se ',
+    marketingLink: 'zasíláním nabídek a akcí',
+    marketingAfter: ' Comforteo e-mailem.',
+    newTab: ' (otevře se v novém panelu)',
     submit: 'Odeslat',
     sending: 'Odesíláme…',
     errors: {
@@ -223,41 +247,251 @@ const content = {
     backHome: { strong: 'Zpět', rest: ' na úvod' },
   },
 
+  // Zásady ochrany osobních údajů (text od klienta 22. 12. 2026)
+  // Odkazy v textu: [text](cesta | mailto: | https://), tučně: **text**
   privacy: {
     title: 'Zásady ochrany osobních údajů',
-    // Zástupný text do doby, než klient dodá finální znění
-    placeholderNote: 'Text zásad připravujeme. Finální znění doplníme před spuštěním webu.',
+    intro: [
+      {
+        type: 'p',
+        text: 'Tyto zásady popisují, jak zpracováváme osobní údaje, které nám poskytnete prostřednictvím kontaktního formuláře na webu comforteo.cz, a jaká máte práva. Řídíme se nařízením Evropského parlamentu a Rady (EU) 2016/679 (GDPR), zákonem č. 110/2019 Sb., o zpracování osobních údajů, a zákonem č. 480/2004 Sb., o některých službách informační společnosti.',
+      },
+    ],
     sections: [
       {
-        heading: 'Správce osobních údajů',
-        paragraphs: [
-          'Správcem osobních údajů je Břetislav Jirotka, Veselí 145, 535 01 Veselí, IČ: 44393253, zastoupení Comforteo pro Českou republiku.',
+        heading: '1. Správce osobních údajů',
+        blocks: [
+          { type: 'p', text: 'Správcem vašich osobních údajů je:' },
+          {
+            type: 'table',
+            caption: 'Údaje o správci',
+            rows: [
+              ['Správce', 'Břetislav Jirotka, fyzická osoba podnikající podle živnostenského zákona'],
+              ['IČO', '44393253'],
+              ['Místo podnikání', 'Veselí 145, 535 01 Veselí'],
+              ['E-mail', EMAIL_LINK],
+            ],
+          },
+          {
+            type: 'p',
+            text: `Správce je oficiálním zastoupením značky Comforteo pro Českou republiku (dále jen „my“ nebo „správce“). Pověřence pro ochranu osobních údajů jsme nejmenovali, protože nám tato povinnost podle čl. 37 GDPR nevzniká. Se všemi dotazy k ochraně osobních údajů se můžete obrátit na e-mail ${EMAIL_LINK}.`,
+          },
         ],
       },
       {
-        heading: 'Jaké údaje zpracováváme a proč',
-        paragraphs: [
-          'Údaje z kontaktního formuláře (jméno a příjmení, název hotelu nebo projektu, e-mail, telefon a text zprávy) použijeme jen pro přípravu nabídky a další komunikaci o vašem projektu.',
+        heading: '2. Jaké osobní údaje zpracováváme',
+        blocks: [
+          { type: 'p', text: 'Zpracováváme údaje, které nám sami poskytnete v kontaktním formuláři nebo v navazující komunikaci:' },
+          {
+            type: 'ul',
+            items: [
+              'jméno a příjmení,',
+              'název hotelu nebo projektu,',
+              'telefonní číslo,',
+              'e-mailovou adresu,',
+              'obsah vaší zprávy (textové sdělení),',
+              'údaje z navazující komunikace (např. e-maily, telefonáty, zaslané podklady k projektu),',
+              'technické údaje: IP adresu, datum a čas odeslání formuláře a údaje nezbytné k ochraně formuláře před zneužitím (spamem).',
+            ],
+          },
+          {
+            type: 'p',
+            text: 'Do textového sdělení prosím neuvádějte citlivé údaje (např. o zdraví) ani údaje třetích osob, které k vyřízení poptávky nepotřebujeme.',
+          },
         ],
       },
       {
-        heading: 'Ochrana formuláře (Google reCAPTCHA)',
-        paragraphs: [
-          'Kontaktní formulář chrání služba Google reCAPTCHA v3, která na stránce Kontakt vyhodnocuje, zda formulář vyplňuje člověk. Služba při tom zpracovává technické údaje o zařízení a prohlížeči a může ukládat soubory cookie. Platí zásady ochrany soukromí a smluvní podmínky společnosti Google.',
+        heading: '3. Účely a právní základy zpracování',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Účely a právní základy zpracování',
+            head: ['Účel', 'Právní základ', 'Zpracovávané údaje'],
+            rows: [
+              [
+                'Vyřízení vaší poptávky, příprava nabídky, zaslání vzorků a další komunikace před uzavřením smlouvy',
+                'Provedení opatření před uzavřením smlouvy na vaši žádost (čl. 6 odst. 1 písm. b) GDPR); pokud jednáte za firmu nebo hotel, náš oprávněný zájem vyřídit poptávku a vést související komunikaci (čl. 6 odst. 1 písm. f) GDPR)',
+                'údaje z formuláře a z navazující komunikace',
+              ],
+              [
+                'Zasílání obchodních sdělení s nabídkami a akcemi e-mailem',
+                'Váš souhlas (čl. 6 odst. 1 písm. a) GDPR a § 7 odst. 2 zákona č. 480/2004 Sb.)',
+                'jméno a příjmení, název hotelu/projektu, e-mail',
+              ],
+              [
+                'Zasílání obchodních sdělení stávajícím zákazníkům',
+                'Oprávněný zájem (čl. 6 odst. 1 písm. f) GDPR a § 7 odst. 3 zákona č. 480/2004 Sb.)',
+                'jméno a příjmení, e-mail',
+              ],
+              [
+                'Zabezpečení formuláře a webu, ochrana před spamem a zneužitím',
+                'Oprávněný zájem (čl. 6 odst. 1 písm. f) GDPR)',
+                'IP adresa, datum a čas odeslání, technické údaje',
+              ],
+              [
+                'Ochrana našich práv a obrana proti právním nárokům',
+                'Oprávněný zájem (čl. 6 odst. 1 písm. f) GDPR)',
+                'údaje nezbytné k prokázání komunikace',
+              ],
+            ],
+          },
+          {
+            type: 'p',
+            text: 'Poskytnutí údajů je dobrovolné. Bez jména a kontaktu (e-mailu nebo telefonu) však vaši poptávku nemůžeme vyřídit. Neprovádíme automatizované rozhodování ani profilování, které by pro vás mělo právní účinky.',
+          },
         ],
       },
       {
-        heading: 'Statistiky návštěvnosti',
-        paragraphs: ['Návštěvnost webu měříme anonymně nástrojem Umami bez souborů cookie.'],
+        heading: '4. Obchodní sdělení a souhlas',
+        blocks: [
+          {
+            type: 'p',
+            text: `Obchodní sdělení (nabídky, novinky a akce) vám e-mailem zasíláme jen tehdy, když nám k tomu ve formuláři dáte souhlas zaškrtnutím samostatného políčka. Souhlas není podmínkou vyřízení poptávky. Podrobné podmínky najdete v dokumentu „[Souhlas se zasíláním obchodních sdělení](${paths.marketingConsent})“.`,
+          },
+          { type: 'p', text: 'Souhlas můžete kdykoli odvolat, a to:' },
+          {
+            type: 'ul',
+            items: ['kliknutím na odkaz pro odhlášení v každém e-mailu,', `e-mailem na adresu ${EMAIL_LINK}.`],
+          },
+          { type: 'p', text: 'Odvolání souhlasu nemá vliv na zákonnost zpracování před jeho odvoláním.' },
+          {
+            type: 'p',
+            text: 'Pokud se stanete naším zákazníkem a e-mail jste nám poskytli v souvislosti s nákupem, můžeme vám podle § 7 odst. 3 zákona č. 480/2004 Sb. zasílat e-mailem obchodní sdělení o obdobných produktech i bez souhlasu. Máte právo to při poskytnutí e-mailu odmítnout a v každém takovém sdělení najdete jednoduchý způsob, jak další zasílání bezplatně odmítnout.',
+          },
+        ],
       },
       {
-        heading: 'Vaše práva',
-        paragraphs: [
-          'Máte právo na přístup ke svým údajům, jejich opravu nebo výmaz, omezení zpracování a právo vznést námitku. S dotazy se obracejte na info@comforteo.cz.',
+        heading: '5. Doba uchování údajů',
+        blocks: [
+          {
+            type: 'table',
+            caption: 'Doba uchování údajů',
+            head: ['Účel', 'Jak dlouho údaje uchováváme'],
+            rows: [
+              ['Poptávka, která nevedla k uzavření smlouvy', 'po dobu vyřizování a poté 12 měsíců od ukončení komunikace'],
+              [
+                'Poptávka, ze které vznikla smlouva',
+                'po dobu trvání smlouvy a poté po dobu, kterou ukládají právní předpisy (např. 10 let u daňových dokladů podle zákona o DPH)',
+              ],
+              [
+                'Obchodní sdělení na základě souhlasu',
+                'do odvolání souhlasu, nejdéle 3 roky od jeho udělení; záznam o udělení a odvolání souhlasu uchováme ještě 3 roky jako důkaz',
+              ],
+              ['Technické údaje (IP adresa, čas odeslání)', '6 měsíců'],
+              [
+                'Ochrana právních nároků',
+                'po dobu promlčecí lhůty, zpravidla 3 roky, případně do skončení soudního či jiného řízení',
+              ],
+            ],
+          },
+          { type: 'p', text: 'Po uplynutí těchto lhůt údaje vymažeme nebo anonymizujeme.' },
+        ],
+      },
+      {
+        heading: '6. Příjemci a předávání údajů',
+        blocks: [
+          { type: 'p', text: 'Vaše údaje neprodáváme. Zpřístupnit je můžeme jen v nezbytném rozsahu těmto příjemcům:' },
+          {
+            type: 'ul',
+            items: [
+              'výrobci Comforteo se sídlem v Polsku (COMFORTEO Węgłowski a Stryjakiewicz Sp. k., ul. Bolesławiecka 14a, 63-645 Łęka Opatowska, Opatów, DIČ: 6191995183), pokud je to nutné k přípravě nabídky, vzorků nebo dodávky; výrobce přitom vystupuje jako samostatný správce,',
+              'dodavatelům služeb jako zpracovatelům: vývoj a správa webu, hosting webu a databáze formuláře, e-mailové a IT služby, rozesílání obchodních sdělení, ochrana formuláře před spamem (Google reCAPTCHA),',
+              'právním, daňovým a účetním poradcům, kteří jsou vázáni mlčenlivostí,',
+              'orgánům veřejné moci, pokud nám to ukládá zákon.',
+            ],
+          },
+          {
+            type: 'p',
+            text: 'Zpracovatelé zpracovávají údaje jen na základě našich pokynů a smlouvy o zpracování osobních údajů podle čl. 28 GDPR. Údaje zpracováváme především v Evropské unii. Někteří poskytovatelé e-mailových, cloudových či zabezpečovacích služeb mohou údaje předávat do USA nebo jiné třetí země. Děje se tak jen se zárukami podle kapitoly V GDPR, typicky na základě rozhodnutí Evropské komise o odpovídající úrovni ochrany (EU-US Data Privacy Framework) nebo standardních smluvních doložek.',
+          },
+        ],
+      },
+      {
+        heading: '7. Vaše práva',
+        blocks: [
+          { type: 'p', text: 'V souvislosti se zpracováním osobních údajů máte právo:' },
+          {
+            type: 'ul',
+            items: [
+              'na přístup ke svým údajům a na informace o jejich zpracování,',
+              'na opravu nepřesných nebo neúplných údajů,',
+              'na výmaz údajů, pokud už je nepotřebujeme nebo je zpracováváme neoprávněně,',
+              'na omezení zpracování,',
+              'na přenositelnost údajů, které zpracováváme na základě souhlasu nebo smlouvy,',
+              'vznést námitku proti zpracování na základě oprávněného zájmu; pro zasílání obchodních sdělení můžete námitku vznést kdykoli a my jim vyhovíme,',
+              'kdykoli odvolat souhlas.',
+            ],
+          },
+          {
+            type: 'p',
+            text: `Svoje práva můžete uplatnit e-mailem na ${EMAIL_LINK} nebo písemně na adrese místa podnikání. Odpovíme bez zbytečného odkladu, nejpozději do jednoho měsíce. Abychom vaše údaje neposkytli nepovolané osobě, můžeme vás požádat o ověření totožnosti.`,
+          },
+        ],
+      },
+      {
+        heading: '8. Zabezpečení, stížnost a účinnost',
+        blocks: [
+          {
+            type: 'p',
+            text: '**Zabezpečení.** Údaje chráníme vhodnými technickými a organizačními opatřeními: šifrovaným přenosem (HTTPS), řízeným přístupem jen pro pověřené osoby a pravidelnými aktualizacemi systémů.',
+          },
+          {
+            type: 'p',
+            text: `**Stížnost.** Pokud se domníváte, že s vašimi údaji nezacházíme v souladu s právními předpisy, můžete se obrátit na nás nebo podat stížnost u dozorového úřadu: Úřad pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, ${UOOU_LINK}.`,
+          },
+          {
+            type: 'p',
+            text: '**Účinnost.** Tyto zásady jsou účinné od 1. 1. 2027. Můžeme je aktualizovat; aktuální znění je vždy zveřejněno na této stránce.',
+          },
         ],
       },
     ],
-  },
+  } satisfies LegalPageContent,
+
+  // Souhlas se zasíláním obchodních sdělení (text od klienta 22. 12. 2026)
+  marketingConsent: {
+    title: 'Souhlas se zasíláním obchodních sdělení',
+    intro: [
+      {
+        type: 'p',
+        text: 'Zaškrtnutím políčka „Souhlasím se zasíláním nabídek a akcí Comforteo e-mailem“ v kontaktním formuláři na webu comforteo.cz udělujete souhlas se zpracováním osobních údajů za účelem zasílání obchodních sdělení, a to za těchto podmínek.',
+      },
+      {
+        type: 'p',
+        text: `**Správce.** Břetislav Jirotka, fyzická osoba podnikající podle živnostenského zákona, IČO 44393253, místo podnikání Veselí 145, 535 01 Veselí, e-mail ${EMAIL_LINK} (dále jen „správce“).`,
+      },
+      { type: 'p', text: '**Jaké údaje.** Jméno a příjmení, název hotelu nebo projektu, telefon a e-mailová adresa.' },
+      {
+        type: 'p',
+        text: '**Účel.** Zasílání novinek, nabídek a akcí týkajících se produktů Comforteo (postele, matrace, postelová čela, sedačky a další hotelové vybavení) e-mailem.',
+      },
+      {
+        type: 'p',
+        text: '**Právní základ.** Váš souhlas podle čl. 6 odst. 1 písm. a) GDPR a § 7 odst. 2 zákona č. 480/2004 Sb., o některých službách informační společnosti.',
+      },
+      {
+        type: 'p',
+        text: '**Doba trvání.** Souhlas platí do jeho odvolání, nejdéle však 3 roky od jeho udělení. Záznam o udělení a odvolání souhlasu uchováme další 3 roky jako důkaz, že jsme souhlas měli.',
+      },
+      {
+        type: 'p',
+        text: '**Dobrovolnost.** Udělení souhlasu je dobrovolné a není podmínkou odeslání poptávky ani jejího vyřízení.',
+      },
+      {
+        type: 'p',
+        text: `**Odvolání souhlasu.** Souhlas můžete kdykoli bezplatně odvolat kliknutím na odkaz pro odhlášení v každém e-mailu nebo e-mailem na adresu ${EMAIL_LINK}. Odvolání nemá vliv na zákonnost zpracování před ním.`,
+      },
+      {
+        type: 'p',
+        text: '**Příjemci.** Údaje mohou zpracovávat dodavatelé služeb pro rozesílání e-mailů na základě smlouvy o zpracování osobních údajů. Údaje neprodáváme ani nepředáváme dalším subjektům pro jejich vlastní marketing.',
+      },
+      {
+        type: 'p',
+        text: `**Vaše práva.** Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování a přenositelnost a právo podat stížnost u Úřadu pro ochranu osobních údajů (${UOOU_LINK}). Podrobnosti najdete v „[Zásadách ochrany osobních údajů](${paths.privacy})“.`,
+      },
+    ],
+    sections: [],
+  } satisfies LegalPageContent,
 
   footer: {
     heading: 'Comforteo v České republice. Osobně.',

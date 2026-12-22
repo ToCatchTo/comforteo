@@ -28,7 +28,10 @@ export interface InquiryPayload {
   email: string
   phone: string
   message: string
+  // Povinný souhlas se zpracováním osobních údajů (vždy true)
   consent: boolean
+  // Nepovinný souhlas se zasíláním obchodních sdělení (true / false); backend zatím nepřijímá, viz DOC.md
+  marketingConsent: boolean
   recaptchaToken: string
   // Honeypot, musí zůstat prázdný
   website: string

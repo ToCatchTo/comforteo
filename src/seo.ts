@@ -50,7 +50,12 @@ export const SEO = {
   [paths.privacy]: {
     title: 'Zásady ochrany osobních údajů',
     description:
-      'Jak Comforteo zpracovává osobní údaje z kontaktního formuláře, ochrana formuláře reCAPTCHA a vaše práva při zpracování údajů.',
+      'Jak Comforteo zpracovává osobní údaje z kontaktního formuláře: účely, právní základy, doba uchování, příjemci a vaše práva podle GDPR.',
+  },
+  [paths.marketingConsent]: {
+    title: 'Souhlas se zasíláním obchodních sdělení',
+    description:
+      'Podmínky souhlasu se zasíláním nabídek a akcí Comforteo e-mailem: jaké údaje, účel, doba trvání a jak souhlas kdykoli odvolat.',
   },
   [paths.sent]: {
     title: 'Odesláno',

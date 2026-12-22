@@ -38,6 +38,13 @@ export async function mockFetch(path: string, init: RequestInit = {}): Promise<R
         422,
       )
     }
+    // Souhlas se zpracováním je povinný, souhlas s obchodními sděleními je boolean
+    if (body.consent !== true || typeof body.marketingConsent !== 'boolean') {
+      const violations: Record<string, string[]> = {}
+      if (body.consent !== true) violations.consent = ['Souhlas je povinný.']
+      if (typeof body.marketingConsent !== 'boolean') violations.marketingConsent = ['Hodnota musí být true nebo false.']
+      return json({ title: 'Validation failed', status: 422, detail: 'Validation failed.', violations }, 422)
+    }
     return json({ status: 'ok' }, 201)
   }
 

@@ -10,7 +10,8 @@ interface PageHeadingProps {
   // Název stránky nad nadpisem (v návrhu jen na mobilu)
   breadcrumb: string
   title: string
-  perex: string
+  // Textové stránky (zásady, souhlas) perex nemají
+  perex?: string
   onPhoto?: boolean
 }
 
@@ -43,20 +44,22 @@ export function PageHeading({ breadcrumb, title, perex, onPhoto = false }: PageH
       >
         {title}
       </Box>
-      <Box
-        component="p"
-        sx={{
-          ...text.heroText,
-          // Perex podstránek o stupeň slabší než na úvodu
-          fontWeight: 300,
-          ...desktopLineBreaks,
-          m: 0,
-          mt: { xs: '28px', md: fluid(28, 30) },
-          maxWidth: '920px',
-        }}
-      >
-        {perex}
-      </Box>
+      {perex && (
+        <Box
+          component="p"
+          sx={{
+            ...text.heroText,
+            // Perex podstránek o stupeň slabší než na úvodu
+            fontWeight: 300,
+            ...desktopLineBreaks,
+            m: 0,
+            mt: { xs: '28px', md: fluid(28, 30) },
+            maxWidth: '920px',
+          }}
+        >
+          {perex}
+        </Box>
+      )}
     </>
   )
 }
