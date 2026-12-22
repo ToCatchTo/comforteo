@@ -1,6 +1,6 @@
 import content from '@/content/content'
 
-export type InquiryField = 'name' | 'project' | 'email' | 'phone' | 'message' | 'consent'
+export type InquiryField = 'name' | 'project' | 'email' | 'phone' | 'message' | 'consents'
 
 export interface InquiryValues {
   name: string
@@ -8,9 +8,8 @@ export interface InquiryValues {
   email: string
   phone: string
   message: string
-  consent: boolean
-  // Nepovinný souhlas se zasíláním obchodních sdělení
-  marketingConsent: boolean
+  // Kódy zaškrtnutých souhlasů
+  consents: string[]
 }
 
 export type InquiryErrors = Partial<Record<InquiryField, string>>
@@ -22,8 +21,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // Číslice, mezery a +, aspoň 9 znaků (podle API)
 const PHONE_PATTERN = /^\+?[\d\s]{9,}$/
 
-// Klientská kontrola formuláře poptávky (stejná pravidla jako API)
-export function validateInquiry(values: InquiryValues): InquiryErrors {
+// Klientská kontrola formuláře poptávky (stejná pravidla jako API), requiredConsents = kódy povinných souhlasů
+export function validateInquiry(values: InquiryValues, requiredConsents: string[]): InquiryErrors {
   const { errors: messages } = content.form
   const errors: InquiryErrors = {}
   if (!values.name.trim()) errors.name = messages.nameRequired
@@ -39,6 +38,6 @@ export function validateInquiry(values: InquiryValues): InquiryErrors {
   if (!values.message.trim()) errors.message = messages.messageRequired
   else if (values.message.length > MESSAGE_MAX_LENGTH) errors.message = messages.messageTooLong
 
-  if (!values.consent) errors.consent = messages.consentRequired
+  if (requiredConsents.some((code) => !values.consents.includes(code))) errors.consents = messages.consentRequired
   return errors
 }

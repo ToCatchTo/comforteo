@@ -209,14 +209,17 @@ const content = {
       },
     },
     required: '*',
-    // Povinný souhlas (text podle návrhu), odkaz na zásady v novém panelu
-    consentBefore: 'Vaše údaje použijeme jen pro přípravu nabídky.\nSouhlasím se ',
-    consentLink: 'zpracováním osobních údajů',
-    consentAfter: '.',
-    // Nepovinný souhlas s obchodními sděleními, odkaz na podmínky souhlasu v novém panelu
-    marketingBefore: 'Souhlasím se ',
-    marketingLink: 'zasíláním nabídek a akcí',
-    marketingAfter: ' Comforteo e-mailem.',
+    // Texty souhlasů jsou z adminu (GET /api/consents). Tady je jen doplnění podle návrhu:
+    // věta před souhlasem a slova v popisku, která jsou odkazem na dokument (jinak se odkaz připojí za popisek)
+    consentDetails: {
+      gdpr: { intro: 'Vaše údaje použijeme jen pro přípravu nabídky.\n', linkText: 'zpracováním osobních údajů', path: paths.privacy },
+      marketing: { intro: '', linkText: 'zasíláním nabídek a akcí', path: paths.marketingConsent },
+    } as Record<string, { intro: string; linkText: string; path: string } | undefined>,
+    // Povinný souhlas, když se souhlasy z API nepodaří načíst
+    consentFallbackLabel: 'Souhlasím se zpracováním osobních údajů.',
+    consentDocument: 'Podmínky souhlasu',
+    // Stránka dokumentu dalšího souhlasu založeného v adminu, za cestou je jeho kód
+    consentDocumentPath: '/souhlas',
     newTab: ' (otevře se v novém panelu)',
     submit: 'Odeslat',
     sending: 'Odesíláme…',
@@ -230,6 +233,7 @@ const content = {
       messageRequired: 'Popište nám prosím svůj projekt.',
       messageTooLong: 'Zpráva může mít nejvýše 5000 znaků.',
       consentRequired: 'Pro odeslání je potřeba souhlas se zpracováním osobních údajů.',
+      consentRequiredOther: 'Bez tohoto souhlasu nejde formulář odeslat.',
       recaptcha: 'Ověření proti robotům se nepovedlo. Zkuste formulář odeslat znovu.',
       tooManyRequests: 'Formulář jste odeslali příliš často. Zkuste to prosím za chvíli.',
       server: 'Formulář se nepodařilo odeslat. Zkuste to prosím znovu, nebo nám zavolejte či napište:',
